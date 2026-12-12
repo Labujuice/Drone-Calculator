@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>固定翼翼面與彈射起飛試算機 ｜ Fixed-Wing Design Utility</title>
+<title>固定翼氣動配置與續航設計試算機 ｜ Fixed-Wing Design Utility</title>
 <style>
   :root {
     --bg: #f8fafc;
@@ -22,6 +22,7 @@
     --danger: #dc2626;
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.22);
   }
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body {
@@ -29,7 +30,7 @@
     background: var(--bg); color: var(--text);
     -webkit-font-smoothing: antialiased;
   }
-  .container { max-width: 1180px; margin: 0 auto; }
+  .container { max-width: 1200px; margin: 0 auto; }
 
   /* 頂部導航 */
   .header {
@@ -45,7 +46,7 @@
     box-shadow: var(--shadow-sm); transition: all 0.15s ease;
   }
   .btn-back:hover { color: var(--accent); border-color: var(--accent); background: #f0f9ff; }
-  .header h2 { margin: 0; font-size: 1.35rem; color: var(--text); font-weight: 800; letter-spacing: -0.02em; }
+  .header h2 { margin: 0; font-size: 1.32rem; color: var(--text); font-weight: 800; letter-spacing: -0.02em; }
   .badge {
     background: #e0f2fe; color: var(--accent); border: 1px solid #bae6fd;
     padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
@@ -62,7 +63,7 @@
   .scenario-btns { display: flex; gap: 8px; flex-wrap: wrap; }
   .scenario-btn {
     background: #f8fafc; color: var(--text); border: 1px solid var(--border);
-    border-radius: 6px; padding: 6px 13px; font-size: 0.75rem; font-weight: 600;
+    border-radius: 6px; padding: 6px 12px; font-size: 0.75rem; font-weight: 600;
     cursor: pointer; transition: all 0.15s ease;
   }
   .scenario-btn:hover {
@@ -74,27 +75,28 @@
   .metrics-grid {
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px;
   }
-  @media (max-width: 1024px) { .metrics-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 1080px) { .metrics-grid { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 580px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
 
   .metric-card {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 14px 12px; text-align: center;
+    border-radius: 10px; padding: 13px 10px; text-align: center;
     box-shadow: var(--shadow-sm); transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .metric-card:hover { box-shadow: var(--shadow-md); }
-  .metric-label { font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-  .metric-value { font-size: 1.35rem; font-weight: 800; color: var(--text); }
-  .metric-sub { font-size: 0.7rem; margin-top: 5px; color: var(--muted); }
+  .metric-label { font-size: 0.73rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .metric-value { font-size: 1.28rem; font-weight: 800; color: var(--text); }
+  .metric-sub { font-size: 0.69rem; margin-top: 5px; color: var(--muted); line-height: 1.35; }
 
   /* Tab 頁籤導覽 */
   .tabs-nav {
-    display: flex; gap: 8px; border-bottom: 2px solid var(--border); margin-bottom: 18px;
+    display: flex; gap: 6px; border-bottom: 2px solid var(--border); margin-bottom: 18px;
+    flex-wrap: wrap;
   }
   .tab-btn {
-    background: none; border: none; padding: 10px 18px; font-size: 0.88rem; font-weight: 700;
+    background: none; border: none; padding: 10px 15px; font-size: 0.85rem; font-weight: 700;
     color: var(--muted); cursor: pointer; position: relative; transition: all 0.15s ease;
-    border-radius: 6px 6px 0 0;
+    border-radius: 6px 6px 0 0; white-space: nowrap;
   }
   .tab-btn:hover { color: var(--accent); background: rgba(2, 132, 199, 0.05); }
   .tab-btn.active {
@@ -108,17 +110,37 @@
   /* 模組卡片與控制網格 */
   .card-box {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 20px;
+    border-radius: 12px; padding: 20px; box-shadow: var(--shadow-sm); margin-bottom: 18px;
   }
   .section-title {
     font-size: 0.95rem; font-weight: 800; color: var(--text);
-    margin: 0 0 16px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin: 0 0 14px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
   }
+  .title-with-help {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .help-btn {
+    width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cbd5e1;
+    background: #f8fafc; color: var(--accent); font-size: 0.76rem; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease; padding: 0; line-height: 1;
+  }
+  .help-btn:hover {
+    background: var(--accent); color: #ffffff; border-color: var(--accent);
+    transform: scale(1.06);
+  }
+
   .controls-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px;
   }
-  @media (max-width: 900px) { .controls-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 580px) { .controls-grid { grid-template-columns: 1fr; } }
+  .controls-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .controls-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 960px) {
+    .controls-grid, .controls-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 580px) {
+    .controls-grid, .controls-grid.cols-4, .controls-grid.cols-2 { grid-template-columns: 1fr; }
+  }
 
   .control-group {
     display: flex; flex-direction: column; gap: 7px;
@@ -129,12 +151,13 @@
   .control-group.tint-blue { background: #f0f9ff; border-color: #bae6fd; }
   .control-group.tint-purple { background: #faf5ff; border-color: #e9d5ff; }
   .control-group.tint-green { background: #f0fdf4; border-color: #bbf7d0; }
+  .control-group.tint-amber { background: #fffbeb; border-color: #fde68a; }
   .control-group.tint-gray { background: #f8fafc; border-color: #cbd5e1; }
 
-  .control-header { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 600; color: var(--text); }
-  .control-val { font-weight: 700; color: var(--accent); }
+  .control-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--text); }
+  .control-val { font-weight: 700; color: var(--accent); white-space: nowrap; }
   input[type="range"] {
-    width: 100%; accent-color: var(--accent); cursor: pointer; margin: 4px 0;
+    width: 100%; accent-color: var(--accent); cursor: pointer; margin: 3px 0;
   }
   .preset-btns { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
   .preset-btn {
@@ -148,23 +171,81 @@
     box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
   }
 
+  .action-chip-btn {
+    background: #f0f9ff; color: var(--accent); border: 1px solid #bae6fd;
+    border-radius: 6px; padding: 5px 11px; font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .action-chip-btn:hover { background: var(--accent); color: #ffffff; }
+
   /* 模式切換鈕 */
   .mode-switch-bar {
-    display: flex; gap: 8px; background: var(--card-inner); padding: 4px;
-    border-radius: 8px; border: 1px solid var(--border); width: fit-content; margin-bottom: 14px;
+    display: flex; gap: 6px; background: var(--card-inner); padding: 4px;
+    border-radius: 8px; border: 1px solid var(--border); width: fit-content; margin-bottom: 14px; flex-wrap: wrap;
   }
   .mode-switch-btn {
-    padding: 6px 14px; font-size: 0.78rem; font-weight: 700; border-radius: 6px;
+    padding: 6px 13px; font-size: 0.78rem; font-weight: 700; border-radius: 6px;
     border: none; background: none; color: var(--muted); cursor: pointer; transition: all 0.15s ease;
   }
   .mode-switch-btn.active {
     background: #ffffff; color: var(--accent); box-shadow: var(--shadow-sm);
   }
 
+  /* 輸出小卡網格 */
+  .sub-metrics-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px;
+  }
+  .sub-metrics-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+  @media (max-width: 960px) { .sub-metrics-grid, .sub-metrics-grid.cols-5 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .sub-metrics-grid, .sub-metrics-grid.cols-5 { grid-template-columns: 1fr; } }
+
+  .mini-card {
+    background: var(--card-inner); border: 1px solid var(--border);
+    border-radius: 8px; padding: 11px 12px;
+  }
+  .mini-card.highlight { background: #f0fdf4; border-color: #bbf7d0; }
+  .mini-card.info { background: #f0f9ff; border-color: #bae6fd; }
+  .mini-card.warn { background: #fffbeb; border-color: #fde68a; }
+  .mini-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .mini-val { font-size: 1.12rem; font-weight: 800; color: var(--text); }
+  .mini-sub { font-size: 0.7rem; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  /* 佔比條 */
+  .stacked-bar-card {
+    background: var(--card-inner); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 15px; margin-top: 14px;
+  }
+  .stacked-bar-header {
+    display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; flex-wrap: wrap; gap: 6px; font-weight: 600;
+  }
+  .stacked-bar-track {
+    width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px;
+    overflow: hidden; display: flex; border: 1px solid #cbd5e1;
+  }
+  .sb-seg { height: 100%; transition: width 0.2s; }
+  .stacked-legend {
+    display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 0.74rem; color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  /* 簡易資料表格（CG配重） */
+  .cg-table {
+    width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.8rem;
+  }
+  .cg-table th, .cg-table td {
+    padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left;
+  }
+  .cg-table th { background: var(--card-inner); font-weight: 700; color: var(--muted); font-size: 0.74rem; }
+  .cg-input {
+    width: 86px; padding: 4px 7px; border: 1px solid var(--border); border-radius: 5px;
+    font-size: 0.8rem; font-weight: 600; color: var(--text); background: #ffffff;
+  }
+
   /* Canvas 圖表卡片 */
   .chart-container {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 18px; box-shadow: var(--shadow-sm); position: relative;
+    border-radius: 12px; padding: 16px; box-shadow: var(--shadow-sm); position: relative;
     margin-top: 16px;
   }
   .chart-header {
@@ -175,26 +256,50 @@
     padding: 6px 12px; font-size: 0.82rem; font-weight: 600; border-radius: 6px;
     border: 1px solid var(--border); background: #ffffff; color: var(--text);
   }
-  canvas { width: 100%; height: 360px; display: block; }
+  canvas { width: 100%; height: 340px; display: block; }
+  canvas.compact { height: 220px; }
 
-  /* 底部理論區塊 */
-  .theory-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 12px; padding: 22px; margin-top: 24px; box-shadow: var(--shadow-sm);
+  /* 狀態提醒條 */
+  .status-banner {
+    margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+    border: 1px solid var(--border); background: var(--card-inner); color: var(--text);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
   }
-  .theory-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  @media (max-width: 820px) { .theory-grid { grid-template-columns: 1fr; } }
-  .formula-block {
-    background: var(--card-inner); border: 1px solid var(--border);
-    border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px;
+  .status-banner.ok { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .status-banner.warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  .status-banner.danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+  /* 浮動公式解說視窗 (Modal) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 999;
   }
-  .formula-title { font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+  .modal-backdrop.open { display: flex; }
+  .modal-dialog {
+    background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
+    max-width: 680px; width: 100%; max-height: 85vh; overflow-y: auto;
+    box-shadow: var(--shadow-lg); padding: 22px 24px; position: relative;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
+  }
+  .modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text); }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+    background: #f8fafc; color: var(--muted); font-size: 1rem; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close:hover { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
   .formula-box {
-    background: #ffffff; border: 1px solid var(--border); border-left: 3px solid var(--accent);
-    padding: 9px 12px; border-radius: 6px; font-family: "Fira Code", monospace, Consolas;
-    font-size: 0.82rem; color: #0369a1; overflow-x: auto; font-weight: 600;
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.83rem; color: #0369a1; overflow-x: auto; font-weight: 600; margin: 10px 0;
+    line-height: 1.6;
   }
-  .formula-desc { font-size: 0.78rem; line-height: 1.5; color: var(--muted); margin: 0; }
+  .modal-body p { font-size: 0.84rem; line-height: 1.65; color: #334155; margin: 8px 0; }
+  .modal-body ul { font-size: 0.82rem; line-height: 1.65; color: #475569; padding-left: 20px; margin: 8px 0; }
 </style>
 </head>
 <body>
@@ -204,18 +309,23 @@
   <div class="header">
     <div class="nav-left">
       <a href="index.html" class="btn-back">← 回工具列表</a>
-      <h2>固定翼翼面與彈射起飛試算機</h2>
+      <h2>固定翼氣動配置與續航設計試算機</h2>
     </div>
-    <span class="badge" id="top-badge">質量: 20kg ｜ 翼面積: 1.00m² ｜ 翼載: 20.0 kg/m²</span>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <a href="Theory_Reference.html#fixedwing" style="text-decoration:none; color:var(--accent); font-size:0.78rem; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid #bae6fd; background:#f0f9ff;">📖 原理解說手冊</a>
+      <button class="help-btn" title="總覽說明" onclick="openHelp('overview')">?</button>
+      <span class="badge" id="top-badge">質量: 20.0kg ｜ 翼面積: 1.00m² ｜ 翼載: 20.0 kg/m²</span>
+    </div>
   </div>
 
   <!-- 常用範本 -->
   <div class="presets-bar">
-    <div class="preset-title">⚡ 常用機型範本（一鍵帶入）：</div>
+    <div class="preset-title">⚡ 常用固定翼範本（一鍵帶入全機參數）：</div>
     <div class="scenario-btns">
-      <button class="scenario-btn" onclick="applyPreset('handlaunch')">🛩️ 手拋長航輕量機 (2kg / 0.35m² / 靜推力 18N / AR=10)</button>
-      <button class="scenario-btn" onclick="applyPreset('medium')">🦅 標準彈射偵察機 (20kg / 1.0m² / 靜推力 68.7N / AR=15)</button>
-      <button class="scenario-btn" onclick="applyPreset('heavy')">✈️ 重載長程巡航機 (80kg / 3.2m² / 靜推力 320N / AR=12)</button>
+      <button class="scenario-btn" onclick="applyPreset('handlaunch')">🛩️ 手拋長航輕量機 (2kg / 0.35m² / 4S2P)</button>
+      <button class="scenario-btn" onclick="applyPreset('medium')">🦅 標準彈射偵察機 (20kg / 1.0m² / 12S6P)</button>
+      <button class="scenario-btn" onclick="applyPreset('heavy')">✈️ 重載長程巡航機 (80kg / 3.2m² / 油動)</button>
+      <button class="scenario-btn" onclick="applyPreset('vtol')">🚁⚡ VTOL 複合翼測繪機 (12kg / 0.72m² / 6S4P)</button>
     </div>
   </div>
 
@@ -224,47 +334,53 @@
     <div class="metric-card">
       <div class="metric-label">全機重量 / 質量</div>
       <div class="metric-value" id="val-weight">196.2 N</div>
-      <div class="metric-sub" id="sub-mass">質量: 20.0 kg (M × 9.81)</div>
+      <div class="metric-sub" id="sub-mass">質量: 20.0 kg (W = M × g)</div>
     </div>
     <div class="metric-card">
-      <div class="metric-label">翼載荷 (Wing Loading)</div>
+      <div class="metric-label">翼載荷 & 翼展幾何</div>
       <div class="metric-value" id="val-wingloading" style="color:var(--accent);">20.0 kg/m²</div>
-      <div class="metric-sub" id="sub-wingloading">196.2 N/m² ｜ 展長 3.87m</div>
+      <div class="metric-sub" id="sub-wingloading">展長 3.87m ｜ MAC 0.26m</div>
     </div>
     <div class="metric-card">
-      <div class="metric-label">海平面失速速度 (V_stall)</div>
+      <div class="metric-label">失速 / 最佳升阻比</div>
       <div class="metric-value" id="val-vstall">52.6 km/h</div>
-      <div class="metric-sub" id="sub-vstall">14.61 m/s (@CL_max 1.50)</div>
+      <div class="metric-sub" id="sub-vstall">L/D_max: 14.5 (@ 65.2 km/h)</div>
     </div>
     <div class="metric-card">
-      <div class="metric-label">最大升阻比 (L/D_max)</div>
-      <div class="metric-value" id="val-ldmax" style="color:var(--success);">15.35</div>
-      <div class="metric-sub" id="sub-ldspeed">最佳滑翔速度: 58.1 km/h</div>
+      <div class="metric-label">預估巡航續航時間</div>
+      <div class="metric-value" id="val-endurance" style="color:var(--success);">78.4 min</div>
+      <div class="metric-sub" id="sub-endurance">巡航功耗: 642 W (@ 72.0 km/h)</div>
     </div>
     <div class="metric-card">
-      <div class="metric-label">海平面最大爬升率 (ROC)</div>
+      <div class="metric-label">預估對地航程 (含風速)</div>
+      <div class="metric-value" id="val-range" style="color:var(--accent);">94.1 km</div>
+      <div class="metric-sub" id="sub-range">最大理論航程: 101.5 km</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">爬升率 & 起飛安全</div>
       <div class="metric-value" id="val-roc" style="color:var(--success);">2.25 m/s</div>
-      <div class="metric-sub" id="sub-vy">最佳爬升速度 Vy: 62.4 km/h</div>
-    </div>
-    <div class="metric-card">
-      <div class="metric-label">彈射起飛最低高度 (H_min)</div>
-      <div class="metric-value" id="val-catapult-hmin">0.00 m</div>
-      <div class="metric-sub" id="sub-catapult-status" style="color:var(--success);">✅ 爬升安全無掉高</div>
+      <div class="metric-sub" id="sub-catapult-status">彈射 H_min: 0.00m ｜ 安全</div>
     </div>
   </div>
 
   <!-- Tab 分頁導覽列 -->
   <div class="tabs-nav">
-    <button class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">📐 1. 機翼面積與速度試算</button>
-    <button class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">🚀 2. 彈射起飛試算</button>
-    <button class="tab-btn" id="tab-btn-3" onclick="switchTab(3)">📈 3. 性能曲線與包絡線</button>
+    <button class="tab-btn active" id="tab-btn-1" onclick="switchTab(1)">📐 1. 翼面幾何與穩定性</button>
+    <button class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">💨 2. 阻力拆解與微調</button>
+    <button class="tab-btn" id="tab-btn-3" onclick="switchTab(3)">🔋 3. 配重、動力與續航</button>
+    <button class="tab-btn" id="tab-btn-4" onclick="switchTab(4)">🚀 4. 起飛與著陸性能</button>
+    <button class="tab-btn" id="tab-btn-5" onclick="switchTab(5)">📈 5. 性能曲線與包絡線</button>
   </div>
 
-  <!-- ================= Tab 1: 機翼面積與速度試算 ================= -->
+  <!-- ================= Tab 1: 翼面幾何與穩定性 ================= -->
   <div class="tab-pane active" id="tab-pane-1">
     <div class="card-box">
       <div class="section-title">
-        <span>機翼面積與飛行速度試算</span>
+        <span class="title-with-help">
+          <span>1.1 機翼面積與飛行速度雙向反推</span>
+          <button class="help-btn" onclick="openHelp('wing_sizing')" title="查看計算原理">?</button>
+        </span>
+        <button class="action-chip-btn" id="btn-sync-mass-toggle" onclick="toggleMassSync()">🔗 目前質量：跟隨 Tab 3 配重總和 (點擊切換獨立設定)</button>
       </div>
 
       <div class="mode-switch-bar">
@@ -273,40 +389,37 @@
       </div>
 
       <div class="controls-grid">
-        <!-- 飛機質量 -->
         <div class="control-group tint-blue">
           <div class="control-header">
             <span>飛機質量 (Mass)</span>
             <span class="control-val" id="lbl-mass">20.0 kg</span>
           </div>
-          <input type="range" id="slider-mass" min="1.0" max="150.0" step="0.5" value="20.0">
+          <input type="range" id="slider-mass" min="0.8" max="150.0" step="0.2" value="20.0">
           <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-mass', 2.0)">2kg (手拋)</button>
-            <button class="preset-btn" onclick="setVal('slider-mass', 10.0)">10kg (中小型)</button>
-            <button class="preset-btn" onclick="setVal('slider-mass', 20.0)">20kg (標準)</button>
-            <button class="preset-btn" onclick="setVal('slider-mass', 50.0)">50kg (重型)</button>
+            <button class="preset-btn" onclick="setManualMass(2.0)">2kg</button>
+            <button class="preset-btn" onclick="setManualMass(12.0)">12kg</button>
+            <button class="preset-btn" onclick="setManualMass(20.0)">20kg</button>
+            <button class="preset-btn" onclick="setManualMass(80.0)">80kg</button>
           </div>
         </div>
 
-        <!-- 升力係數 CL -->
         <div class="control-group tint-purple">
           <div class="control-header">
-            <span>設計升力係數 (CL)</span>
+            <span>設計升力係數 (C<sub>L</sub>)</span>
             <span class="control-val" id="lbl-cl">1.20</span>
           </div>
-          <input type="range" id="slider-cl" min="0.30" max="2.00" step="0.05" value="1.20">
+          <input type="range" id="slider-cl" min="0.25" max="2.00" step="0.05" value="1.20">
           <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-cl', 0.50)">0.50 (高速巡航)</button>
+            <button class="preset-btn" onclick="setVal('slider-cl', 0.50)">0.50 (巡航)</button>
             <button class="preset-btn" onclick="setVal('slider-cl', 0.80)">0.80 (平飛)</button>
-            <button class="preset-btn" onclick="setVal('slider-cl', 1.20)">1.20 (起飛爬升)</button>
-            <button class="preset-btn" onclick="setVal('slider-cl', 1.50)">1.50 (失速上限)</button>
+            <button class="preset-btn" onclick="setVal('slider-cl', 1.20)">1.20 (起飛)</button>
+            <button class="preset-btn" onclick="setVal('slider-cl', 1.50)">1.50 (近失速)</button>
           </div>
         </div>
 
-        <!-- 空氣密度 -->
         <div class="control-group tint-gray">
           <div class="control-header">
-            <span>空氣密度 (Air Density ρ)</span>
+            <span>飛行環境空氣密度 (ρ)</span>
             <span class="control-val" id="lbl-rho">1.225 kg/m³</span>
           </div>
           <input type="range" id="slider-rho" min="0.500" max="1.300" step="0.005" value="1.225">
@@ -317,7 +430,6 @@
           </div>
         </div>
 
-        <!-- 模式 A 輸入：目標速度 -->
         <div class="control-group tint-green" id="group-target-speed">
           <div class="control-header">
             <span>目標設計速度 (Velocity)</span>
@@ -325,67 +437,773 @@
           </div>
           <input type="range" id="slider-target-speed" min="8.0" max="60.0" step="0.5" value="18.0">
           <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-target-speed', 12.0)">12 m/s (慢速)</button>
-            <button class="preset-btn" onclick="setVal('slider-target-speed', 18.0)">18 m/s (巡航)</button>
-            <button class="preset-btn" onclick="setVal('slider-target-speed', 28.0)">28 m/s (高速)</button>
+            <button class="preset-btn" onclick="setVal('slider-target-speed', 12.0)">12 m/s</button>
+            <button class="preset-btn" onclick="setVal('slider-target-speed', 18.0)">18 m/s</button>
+            <button class="preset-btn" onclick="setVal('slider-target-speed', 28.0)">28 m/s</button>
           </div>
         </div>
 
-        <!-- 模式 B 輸入：機翼面積 -->
         <div class="control-group tint-blue" id="group-wing-area">
           <div class="control-header">
             <span>機翼參考面積 (Wing Area S)</span>
             <span class="control-val" id="lbl-wing-area">1.00 m²</span>
           </div>
-          <input type="range" id="slider-wing-area" min="0.10" max="6.00" step="0.05" value="1.00">
+          <input type="range" id="slider-wing-area" min="0.10" max="6.00" step="0.02" value="1.00">
           <div class="preset-btns">
             <button class="preset-btn" onclick="setVal('slider-wing-area', 0.35)">0.35 m²</button>
+            <button class="preset-btn" onclick="setVal('slider-wing-area', 0.72)">0.72 m²</button>
             <button class="preset-btn" onclick="setVal('slider-wing-area', 1.00)">1.00 m²</button>
-            <button class="preset-btn" onclick="setVal('slider-wing-area', 2.20)">2.20 m²</button>
+            <button class="preset-btn" onclick="setVal('slider-wing-area', 3.20)">3.20 m²</button>
           </div>
         </div>
 
-        <!-- 起飛安全倍率 -->
         <div class="control-group tint-purple">
           <div class="control-header">
-            <span>起飛安全倍率 (Takeoff Safety Factor)</span>
+            <span>起飛安全倍率 (Takeoff Factor)</span>
             <span class="control-val" id="lbl-safe-factor">1.20 × V_stall</span>
           </div>
-          <input type="range" id="slider-safe-factor" min="1.00" max="1.50" step="0.05" value="1.20">
+          <input type="range" id="slider-safe-factor" min="1.05" max="1.50" step="0.05" value="1.20">
           <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-safe-factor', 1.10)">1.10 (激進)</button>
-            <button class="preset-btn" onclick="setVal('slider-safe-factor', 1.20)">1.20 (標準 FAA)</button>
-            <button class="preset-btn" onclick="setVal('slider-safe-factor', 1.30)">1.30 (保守抗風)</button>
+            <button class="preset-btn" onclick="setVal('slider-safe-factor', 1.15)">1.15 (手拋)</button>
+            <button class="preset-btn" onclick="setVal('slider-safe-factor', 1.20)">1.20 (標準)</button>
+            <button class="preset-btn" onclick="setVal('slider-safe-factor', 1.30)">1.30 (抗風)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1.2 平面幾何、MAC 與常規尾翼容積比 -->
+    <div class="card-box">
+      <div class="section-title">
+        <span class="title-with-help">
+          <span>1.2 機翼平面幾何 (MAC) 與常規布局尾翼容積比</span>
+          <button class="help-btn" onclick="openHelp('geometry_tail')" title="查看計算原理">?</button>
+        </span>
+        <span id="tail-vol-badge" style="font-size:0.78rem; font-weight:700; color:var(--success);">✅ 尾翼容積比落於常規穩定區間</span>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>機翼展弦比 (Aspect Ratio, AR)</span>
+            <span class="control-val" id="lbl-geo-ar">15.0</span>
+          </div>
+          <input type="range" id="slider-env-ar" min="4.0" max="25.0" step="0.5" value="15.0">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-env-ar', 8.0)">8 (飛翼)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-ar', 12.0)">12 (巡航)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-ar', 15.0)">15 (長航)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-ar', 20.0)">20 (滑翔)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-purple">
+          <div class="control-header">
+            <span>根梢比 (Taper Ratio λ = C<sub>t</sub>/C<sub>r</sub>)</span>
+            <span class="control-val" id="lbl-taper">0.60</span>
+          </div>
+          <input type="range" id="slider-taper" min="0.25" max="1.00" step="0.05" value="0.60">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-taper', 0.45)">0.45 (橢圓近似)</button>
+            <button class="preset-btn" onclick="setVal('slider-taper', 0.60)">0.60 (梯形翼)</button>
+            <button class="preset-btn" onclick="setVal('slider-taper', 1.00)">1.00 (矩形翼)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-gray">
+          <div class="control-header">
+            <span>前緣後掠角 (LE Sweep Λ)</span>
+            <span class="control-val" id="lbl-sweep">3.0 °</span>
+          </div>
+          <input type="range" id="slider-sweep" min="0" max="35" step="1" value="3">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-sweep', 0)">0° (平直)</button>
+            <button class="preset-btn" onclick="setVal('slider-sweep', 5)">5° (微後掠)</button>
+            <button class="preset-btn" onclick="setVal('slider-sweep', 22)">22° (飛翼)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-green">
+          <div class="control-header">
+            <span>水平尾翼面積佔比 (S<sub>H</sub> / S)</span>
+            <span class="control-val" id="lbl-sh-ratio">16 % (0.16 m²)</span>
+          </div>
+          <input type="range" id="slider-sh-ratio" min="0" max="35" step="1" value="16">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-sh-ratio', 0)">0% (無尾/飛翼)</button>
+            <button class="preset-btn" onclick="setVal('slider-sh-ratio', 16)">16% (常規)</button>
+            <button class="preset-btn" onclick="setVal('slider-sh-ratio', 22)">22% (高穩定)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-green">
+          <div class="control-header">
+            <span>垂直尾翼面積佔比 (S<sub>V</sub> / S)</span>
+            <span class="control-val" id="lbl-sv-ratio">9 % (0.09 m²)</span>
+          </div>
+          <input type="range" id="slider-sv-ratio" min="0" max="20" step="1" value="9">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-sv-ratio', 6)">6% (滑翔機)</button>
+            <button class="preset-btn" onclick="setVal('slider-sv-ratio', 9)">9% (標準)</button>
+            <button class="preset-btn" onclick="setVal('slider-sv-ratio', 13)">13% (抗側風)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-amber">
+          <div class="control-header">
+            <span>尾臂長倍率 (L<sub>t</sub> / MAC)</span>
+            <span class="control-val" id="lbl-tail-arm">3.20 × MAC (0.85 m)</span>
+          </div>
+          <input type="range" id="slider-tail-arm" min="1.5" max="5.5" step="0.1" value="3.2">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-tail-arm', 2.5)">2.5× (短機身)</button>
+            <button class="preset-btn" onclick="setVal('slider-tail-arm', 3.2)">3.2× (常規)</button>
+            <button class="preset-btn" onclick="setVal('slider-tail-arm', 4.2)">4.2× (長尾桿)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-metrics-grid cols-5">
+        <div class="mini-card info">
+          <div class="mini-label">翼展 (Wingspan b)</div>
+          <div class="mini-val" id="val-span">3.87 m</div>
+          <div class="mini-sub" id="sub-span">單翼長: 1.94 m</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">根弦 / 梢弦 (C<sub>r</sub> / C<sub>t</sub>)</div>
+          <div class="mini-val" id="val-chords">0.32 / 0.19 m</div>
+          <div class="mini-sub" id="sub-mgc">幾何平均弦: 0.26 m</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">平均氣動弦長 (MAC)</div>
+          <div class="mini-val" id="val-mac">0.264 m</div>
+          <div class="mini-sub" id="sub-mac-pos">距對稱面 y = 0.89 m</div>
+        </div>
+        <div class="mini-card highlight" id="card-vh">
+          <div class="mini-label">水平尾翼容積比 (V<sub>H</sub>)</div>
+          <div class="mini-val" id="val-vh">0.512</div>
+          <div class="mini-sub">常規建議: 0.40 ~ 0.70</div>
+        </div>
+        <div class="mini-card highlight" id="card-vv">
+          <div class="mini-label">垂直尾翼容積比 (V<sub>V</sub>)</div>
+          <div class="mini-val" id="val-vv">0.020</div>
+          <div class="mini-sub">常規建議: 0.025 ~ 0.055</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1.3 簡易重心 (CG) 與靜餘度 (Static Margin) -->
+    <div class="card-box">
+      <div class="section-title">
+        <span class="title-with-help">
+          <span>1.3 機身重心 (CG) 與靜餘度 (Static Margin) 檢核</span>
+          <button class="help-btn" onclick="openHelp('cg_sm')" title="查看計算原理">?</button>
+        </span>
+        <span id="cg-status-badge" style="font-size:0.78rem; font-weight:700; color:var(--success);">✅ 重心與靜餘度良好</span>
+      </div>
+
+      <div class="controls-grid cols-2">
+        <div>
+          <div class="control-group tint-gray" style="margin-bottom:10px;">
+            <div class="control-header">
+              <span>機翼根部前緣距機頭 (X<sub>wing_LE</sub>)</span>
+              <span class="control-val" id="lbl-xle">0.55 m</span>
+            </div>
+            <input type="range" id="slider-xle" min="0.10" max="2.50" step="0.02" value="0.55">
+          </div>
+
+          <table class="cg-table">
+            <thead>
+              <tr>
+                <th>部件 (自動同步 Tab 3 重量)</th>
+                <th>質量 (kg)</th>
+                <th>距機頭力臂 X (m)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>機身結構與機翼</td>
+                <td id="cg-m-frame">7.20 kg</td>
+                <td><input type="number" class="cg-input" id="cg-x-frame" value="0.72" step="0.02" min="0"></td>
+              </tr>
+              <tr>
+                <td>動力 (馬達/電調/槳)</td>
+                <td id="cg-m-prop">1.80 kg</td>
+                <td><input type="number" class="cg-input" id="cg-x-prop" value="1.15" step="0.02" min="0"></td>
+              </tr>
+              <tr>
+                <td>電池 / 燃油系統</td>
+                <td id="cg-m-energy">6.80 kg</td>
+                <td><input type="number" class="cg-input" id="cg-x-energy" value="0.52" step="0.02" min="0"></td>
+              </tr>
+              <tr>
+                <td>航電飛控與任務酬載</td>
+                <td id="cg-m-pay">4.20 kg</td>
+                <td><input type="number" class="cg-input" id="cg-x-pay" value="0.38" step="0.02" min="0"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div>
+          <div class="sub-metrics-grid cols-2" style="grid-template-columns: repeat(2, 1fr); margin-top:0;">
+            <div class="mini-card info">
+              <div class="mini-label">全機重心位置 (X<sub>CG</sub>)</div>
+              <div class="mini-val" id="val-xcg">0.62 m</div>
+              <div class="mini-sub" id="sub-xcg-mac">位於 MAC 前緣後 26.5%</div>
+            </div>
+            <div class="mini-card highlight" id="card-sm">
+              <div class="mini-label">靜餘度 (Static Margin)</div>
+              <div class="mini-val" id="val-sm">14.2 %</div>
+              <div class="mini-sub" id="sub-xnp">中性點 X_NP: 0.66 m</div>
+            </div>
+          </div>
+          <div class="chart-container" style="margin-top:10px; padding:10px;">
+            <canvas id="planformChart" class="compact"></canvas>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= Tab 2: 彈射起飛試算 ================= -->
+  <!-- ================= Tab 2: 阻力拆解與微調 ================= -->
   <div class="tab-pane" id="tab-pane-2">
     <div class="card-box">
       <div class="section-title">
-        <span>彈射起飛離架軌跡試算</span>
+        <span class="title-with-help">
+          <span>2.1 機型構型寄生阻力拆解與微調 (C<sub>D0</sub> Breakdown)</span>
+          <button class="help-btn" onclick="openHelp('drag_breakdown')" title="查看計算原理">?</button>
+        </span>
+        <span id="cd0-sync-badge" style="font-size:0.78rem; font-weight:700; color:var(--accent);">總零升力阻力 C<sub>D0</sub> = 0.0400 (已同步全機模型)</span>
+      </div>
+
+      <div class="mode-switch-bar">
+        <button class="mode-switch-btn active" id="btn-layout-conv" onclick="applyLayoutDrag('conv')">常規尾翼布局</button>
+        <button class="mode-switch-btn" id="btn-layout-twin" onclick="applyLayoutDrag('twin')">雙尾撐推進式</button>
+        <button class="mode-switch-btn" id="btn-layout-wing" onclick="applyLayoutDrag('wing')">飛翼 / 無尾翼</button>
+        <button class="mode-switch-btn" id="btn-layout-vtol" onclick="applyLayoutDrag('vtol')">VTOL 複合翼 (+四軸機臂)</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>主翼與尾翼基本型阻 (C<sub>D0,wing+tail</sub>)</span>
+            <span class="control-val" id="lbl-cd-wt">0.018</span>
+          </div>
+          <input type="range" id="slider-cd-wt" min="0.008" max="0.032" step="0.001" value="0.018">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-wt', 0.013)">0.013 (複材層流)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-wt', 0.018)">0.018 (標準)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-wt', 0.024)">0.024 (發泡粗糙)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-purple">
+          <div class="control-header">
+            <span>機身與進氣冷卻阻力 (C<sub>D0,fuse</sub>)</span>
+            <span class="control-val" id="lbl-cd-fuse">0.012</span>
+          </div>
+          <input type="range" id="slider-cd-fuse" min="0.002" max="0.030" step="0.001" value="0.012">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-fuse', 0.005)">0.005 (細長流線)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-fuse', 0.012)">0.012 (標準機身)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-fuse', 0.020)">0.020 (方正大貨艙)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-amber">
+          <div class="control-header">
+            <span>外掛吊艙 / 天線 / 空速管 (ΔC<sub>D0,pay</sub>)</span>
+            <span class="control-val" id="lbl-cd-pay">0.004</span>
+          </div>
+          <input type="range" id="slider-cd-pay" min="0.000" max="0.020" step="0.001" value="0.004">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-pay', 0.000)">0.000 (內藏)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-pay', 0.004)">0.004 (小型光電球)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-pay', 0.011)">0.011 (大型吊艙)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-gray">
+          <div class="control-header">
+            <span>起落架阻力 (ΔC<sub>D0,gear</sub>)</span>
+            <span class="control-val" id="lbl-cd-gear">0.006</span>
+          </div>
+          <input type="range" id="slider-cd-gear" min="0.000" max="0.024" step="0.001" value="0.006">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-gear', 0.000)">0.000 (機腹/收放)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-gear', 0.006)">0.006 (流線輪架)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-gear', 0.014)">0.014 (裸露固定架)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-gray">
+          <div class="control-header">
+            <span>VTOL 機臂與停轉槳 (ΔC<sub>D0,vtol</sub>)</span>
+            <span class="control-val" id="lbl-cd-vtol">0.000</span>
+          </div>
+          <input type="range" id="slider-cd-vtol" min="0.000" max="0.030" step="0.001" value="0.000">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-vtol', 0.000)">0.000 (純固定翼)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-vtol', 0.009)">0.009 (流線+折槳)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-vtol', 0.018)">0.018 (圓管+定槳)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-green">
+          <div class="control-header">
+            <span>阻力係數微調倍率 (η<sub>drag</sub>)</span>
+            <span class="control-val" id="lbl-cd-mult">1.00 ×</span>
+          </div>
+          <input type="range" id="slider-cd-mult" min="0.65" max="1.45" step="0.02" value="1.00">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-mult', 0.85)">0.85× (精緻打磨)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-mult', 1.00)">1.00× (基準)</button>
+            <button class="preset-btn" onclick="setDragSlider('slider-cd-mult', 1.20)">1.20× (實飛保守)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Oswald 與誘導阻力因子快捷控制 -->
+      <div class="controls-grid cols-2" style="margin-top:13px;">
+        <div class="control-group tint-purple">
+          <div class="control-header">
+            <span>奧斯瓦爾德效率因子 (Oswald e)</span>
+            <span class="control-val" id="lbl-drag-e">0.80</span>
+          </div>
+          <input type="range" id="slider-env-e" min="0.60" max="0.95" step="0.02" value="0.80">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-env-e', 0.72)">0.72 (矩形翼)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-e', 0.80)">0.80 (梯形翼)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-e', 0.90)">0.90 (翼尖小翼)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>失速最大升力係數 (C<sub>L,max</sub>)</span>
+            <span class="control-val" id="lbl-drag-clmax">1.50</span>
+          </div>
+          <input type="range" id="slider-env-clmax" min="1.00" max="2.40" step="0.05" value="1.50">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-env-clmax', 1.25)">1.25 (無襟翼/飛翼)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-clmax', 1.50)">1.50 (標準厚翼)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-clmax', 1.85)">1.85 (襟翼全開)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 阻力組成條 -->
+      <div class="stacked-bar-card">
+        <div class="stacked-bar-header">
+          <span>寄生阻力 C<sub>D0</sub> 組成拆解</span>
+          <span id="drag-summary-text">等效平板阻力面積 f = 0.040 m² ｜ 誘導阻力因子 k = 0.0265</span>
+        </div>
+        <div class="stacked-bar-track">
+          <div class="sb-seg" id="seg-cd-wt" style="background:#0284c7; width:45%"></div>
+          <div class="sb-seg" id="seg-cd-fuse" style="background:#7c3aed; width:30%"></div>
+          <div class="sb-seg" id="seg-cd-pay" style="background:#d97706; width:10%"></div>
+          <div class="sb-seg" id="seg-cd-gear" style="background:#64748b; width:15%"></div>
+          <div class="sb-seg" id="seg-cd-vtol" style="background:#dc2626; width:0%"></div>
+        </div>
+        <div class="stacked-legend">
+          <span class="legend-item"><i class="dot" style="background:#0284c7"></i><span id="leg-cd-wt">翼面: 0.018</span></span>
+          <span class="legend-item"><i class="dot" style="background:#7c3aed"></i><span id="leg-cd-fuse">機身: 0.012</span></span>
+          <span class="legend-item"><i class="dot" style="background:#d97706"></i><span id="leg-cd-pay">外掛: 0.004</span></span>
+          <span class="legend-item"><i class="dot" style="background:#64748b"></i><span id="leg-cd-gear">起落架: 0.006</span></span>
+          <span class="legend-item"><i class="dot" style="background:#dc2626"></i><span id="leg-cd-vtol">VTOL機臂: 0.000</span></span>
+        </div>
+      </div>
+
+      <!-- 阻力分解圖表 -->
+      <div class="chart-container">
+        <div class="chart-header">
+          <span style="font-size:0.88rem; font-weight:700; color:var(--text);">💨 寄生阻力 vs. 誘導阻力隨速度變化曲線 (Drag Breakdown)</span>
+          <div style="font-size:0.75rem; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap;">
+            <span><i class="dot" style="background:#0f172a"></i> 總阻力 D<sub>total</sub></span>
+            <span><i class="dot" style="background:#0284c7"></i> 寄生阻力 D<sub>0</sub></span>
+            <span><i class="dot" style="background:#7c3aed"></i> 誘導阻力 D<sub>i</sub></span>
+          </div>
+        </div>
+        <canvas id="dragChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Tab 3: 配重、動力與續航 ================= -->
+  <div class="tab-pane" id="tab-pane-3">
+    <!-- 3.1 配重與能源配置 -->
+    <div class="card-box">
+      <div class="section-title">
+        <span class="title-with-help">
+          <span>3.1 全機配重拆解與能源系統</span>
+          <button class="help-btn" onclick="openHelp('endurance')" title="查看計算原理">?</button>
+        </span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-chip-btn" id="btn-sync-p50b" onclick="syncP50B()">🔄 依 S/P 帶入 21700-P50B 電池</button>
+        </div>
+      </div>
+
+      <div class="mode-switch-bar">
+        <button class="mode-switch-btn active" id="btn-energy-elec" onclick="setEnergyMode('electric')">🔋 純電鋰電池模式 (Electric)</button>
+        <button class="mode-switch-btn" id="btn-energy-fuel" onclick="setEnergyMode('fuel')">⛽ 油動 / 燃油引擎模式 (Breguet)</button>
+      </div>
+
+      <!-- 配重滑桿 -->
+      <div class="controls-grid cols-4">
+        <div class="control-group">
+          <div class="control-header">
+            <span>空機結構 (機身+翼+尾)</span>
+            <span class="control-val" id="lbl-w-frame">7.20 kg</span>
+          </div>
+          <input type="range" id="slider-w-frame" min="0.3" max="60.0" step="0.1" value="7.2">
+        </div>
+        <div class="control-group">
+          <div class="control-header">
+            <span>動力總成 (馬達/電調/槳)</span>
+            <span class="control-val" id="lbl-w-prop">1.80 kg</span>
+          </div>
+          <input type="range" id="slider-w-prop" min="0.1" max="20.0" step="0.1" value="1.8">
+        </div>
+        <div class="control-group">
+          <div class="control-header">
+            <span>航電飛控 / 伺服 / 線材</span>
+            <span class="control-val" id="lbl-w-av">1.20 kg</span>
+          </div>
+          <input type="range" id="slider-w-av" min="0.1" max="10.0" step="0.1" value="1.2">
+        </div>
+        <div class="control-group">
+          <div class="control-header">
+            <span>任務酬載 (光電球/相機)</span>
+            <span class="control-val" id="lbl-w-pay">3.00 kg</span>
+          </div>
+          <input type="range" id="slider-w-pay" min="0.0" max="30.0" step="0.1" value="3.0">
+        </div>
+      </div>
+
+      <!-- 電池參數面板 -->
+      <div id="panel-electric" class="controls-grid" style="margin-top:12px;">
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>串聯數 (S) ｜ 標稱電壓</span>
+            <span class="control-val" id="lbl-bat-s">12S (43.2 V)</span>
+          </div>
+          <input type="range" id="slider-bat-s" min="3" max="24" step="1" value="12">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setBatterySP(4, null)">4S</button>
+            <button class="preset-btn" onclick="setBatterySP(6, null)">6S</button>
+            <button class="preset-btn" onclick="setBatterySP(12, null)">12S</button>
+            <button class="preset-btn" onclick="setBatterySP(14, null)">14S</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>並聯數 (P)</span>
+            <span class="control-val" id="lbl-bat-p">6P (72 顆電芯)</span>
+          </div>
+          <input type="range" id="slider-bat-p" min="1" max="12" step="1" value="6">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setBatterySP(null, 2)">2P</button>
+            <button class="preset-btn" onclick="setBatterySP(null, 4)">4P</button>
+            <button class="preset-btn" onclick="setBatterySP(null, 6)">6P</button>
+            <button class="preset-btn" onclick="setBatterySP(null, 8)">8P</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>電池總容量 (mAh)</span>
+            <span class="control-val" id="lbl-bat-cap">30,000 mAh</span>
+          </div>
+          <input type="range" id="slider-bat-cap" min="2000" max="100000" step="500" value="30000">
+          <div class="preset-btns">
+            <span style="font-size:0.7rem; color:var(--muted);" id="note-bat-cap">⚡ P50B 自動同步 (5,000mAh/並)</span>
+          </div>
+        </div>
+
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>電池組重量 (kg)</span>
+            <span class="control-val" id="lbl-w-bat">5.30 kg</span>
+          </div>
+          <input type="range" id="slider-w-bat" min="0.2" max="40.0" step="0.05" value="5.3">
+          <div class="preset-btns">
+            <span style="font-size:0.7rem; color:var(--muted);" id="note-bat-w">⚡ 72顆 P50B 含包裝估重</span>
+          </div>
+        </div>
+
+        <div class="control-group tint-purple">
+          <div class="control-header">
+            <span>放電深度 (DoD %)</span>
+            <span class="control-val" id="lbl-bat-dod">88 %</span>
+          </div>
+          <input type="range" id="slider-bat-dod" min="70" max="95" step="1" value="88">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-bat-dod', 80)">80% (安全返航)</button>
+            <button class="preset-btn" onclick="setVal('slider-bat-dod', 88)">88% (標準)</button>
+            <button class="preset-btn" onclick="setVal('slider-bat-dod', 93)">93% (極限)</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-amber">
+          <div class="control-header">
+            <span>VTOL 垂起懸停預留秒數 (0 = 純固定翼)</span>
+            <span class="control-val" id="lbl-vtol-sec">0 s (0 Wh)</span>
+          </div>
+          <input type="range" id="slider-vtol-sec" min="0" max="240" step="10" value="0">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-vtol-sec', 0)">0s (純固定翼)</button>
+            <button class="preset-btn" onclick="setVal('slider-vtol-sec', 60)">60s (標準垂起降)</button>
+            <button class="preset-btn" onclick="setVal('slider-vtol-sec', 120)">120s (長懸停)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 油動參數面板 -->
+      <div id="panel-fuel" class="controls-grid" style="margin-top:12px; display:none;">
+        <div class="control-group tint-amber">
+          <div class="control-header">
+            <span>搭載燃油重量 (Fuel Mass)</span>
+            <span class="control-val" id="lbl-w-fuel">18.0 kg</span>
+          </div>
+          <input type="range" id="slider-w-fuel" min="0.5" max="40.0" step="0.5" value="18.0">
+        </div>
+        <div class="control-group tint-amber">
+          <div class="control-header">
+            <span>引擎比油耗 BSFC (g/kW·h)</span>
+            <span class="control-val" id="lbl-bsfc">450 g/kWh</span>
+          </div>
+          <input type="range" id="slider-bsfc" min="320" max="800" step="10" value="450">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-bsfc', 400)">400 (四行程電噴)</button>
+            <button class="preset-btn" onclick="setVal('slider-bsfc', 550)">550 (二行程)</button>
+          </div>
+        </div>
+        <div class="control-group tint-amber">
+          <div class="control-header">
+            <span>保留備用油比例 (%)</span>
+            <span class="control-val" id="lbl-fuel-res">15 %</span>
+          </div>
+          <input type="range" id="slider-fuel-res" min="5" max="30" step="1" value="15">
+        </div>
+      </div>
+
+      <!-- 重量佔比條 -->
+      <div class="stacked-bar-card">
+        <div class="stacked-bar-header">
+          <span>固定翼全機配重佔比</span>
+          <span id="wb-fw-summary">配重總和: 18.50 kg</span>
+        </div>
+        <div class="stacked-bar-track">
+          <div class="sb-seg" id="seg-fw-frame" style="background:#7c3aed; width:38%"></div>
+          <div class="sb-seg" id="seg-fw-energy" style="background:#0284c7; width:30%"></div>
+          <div class="sb-seg" id="seg-fw-pay" style="background:#d97706; width:16%"></div>
+          <div class="sb-seg" id="seg-fw-prop" style="background:#16a34a; width:10%"></div>
+          <div class="sb-seg" id="seg-fw-av" style="background:#db2777; width:6%"></div>
+        </div>
+        <div class="stacked-legend">
+          <span class="legend-item"><i class="dot" style="background:#7c3aed"></i><span id="leg-fw-frame">結構</span></span>
+          <span class="legend-item"><i class="dot" style="background:#0284c7"></i><span id="leg-fw-energy">能源</span></span>
+          <span class="legend-item"><i class="dot" style="background:#d97706"></i><span id="leg-fw-pay">酬載</span></span>
+          <span class="legend-item"><i class="dot" style="background:#16a34a"></i><span id="leg-fw-prop">動力</span></span>
+          <span class="legend-item"><i class="dot" style="background:#db2777"></i><span id="leg-fw-av">航電</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.2 螺旋槳與動力系統匹配 -->
+    <div class="card-box">
+      <div class="section-title">
+        <span class="title-with-help">
+          <span>3.2 螺旋槳 Pitch Speed 匹配與推進效率</span>
+          <button class="help-btn" onclick="openHelp('prop_matching')" title="查看計算原理">?</button>
+        </span>
+        <button class="action-chip-btn" onclick="syncThrustToEnvelope()">🔗 將估算靜推力帶入起飛與包絡線</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group tint-purple">
+          <div class="control-header">
+            <span>螺旋槳尺寸 (直徑 × 螺距, 吋)</span>
+            <span class="control-val" id="lbl-fw-prop">18" × 10"</span>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:0.72rem; color:var(--muted); width:34px;">直徑</span>
+            <input type="range" id="slider-fw-prop-d" min="6" max="32" step="1" value="18">
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:0.72rem; color:var(--muted); width:34px;">螺距</span>
+            <input type="range" id="slider-fw-prop-p" min="4" max="20" step="0.5" value="10">
+          </div>
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setFwProp(10, 6)">10×6</button>
+            <button class="preset-btn" onclick="setFwProp(14, 7)">14×7</button>
+            <button class="preset-btn" onclick="setFwProp(18, 10)">18×10</button>
+            <button class="preset-btn" onclick="setFwProp(24, 12)">24×12</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>馬達 KV 值</span>
+            <span class="control-val" id="lbl-fw-kv">210 KV</span>
+          </div>
+          <input type="range" id="slider-fw-kv" min="60" max="1500" step="10" value="210">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-fw-kv', 130)">130 KV</button>
+            <button class="preset-btn" onclick="setVal('slider-fw-kv', 210)">210 KV</button>
+            <button class="preset-btn" onclick="setVal('slider-fw-kv', 420)">420 KV</button>
+            <button class="preset-btn" onclick="setVal('slider-fw-kv', 900)">900 KV</button>
+          </div>
+        </div>
+
+        <div class="control-group tint-green">
+          <div class="control-header">
+            <span>巡航推進效率 (η<sub>prop</sub> × η<sub>motor</sub>)</span>
+            <span class="control-val" id="lbl-eta-total">60.8 % (0.76 × 0.80)</span>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:0.72rem; color:var(--muted); width:34px;">槳效</span>
+            <input type="range" id="slider-eta-prop" min="0.50" max="0.86" step="0.01" value="0.76">
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span style="font-size:0.72rem; color:var(--muted); width:34px;">電效</span>
+            <input type="range" id="slider-eta-motor" min="0.65" max="0.93" step="0.01" value="0.80">
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-metrics-grid">
+        <div class="mini-card info">
+          <div class="mini-label">滿載轉速 & 理論 Pitch Speed</div>
+          <div class="mini-val" id="val-pitch-speed">116.4 km/h</div>
+          <div class="mini-sub" id="sub-pitch-rpm">滿載: 7,580 RPM (32.3 m/s)</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">估算地面靜推力 (T<sub>static</sub>)</div>
+          <div class="mini-val" id="val-prop-static">84.2 N (8.6 kgf)</div>
+          <div class="mini-sub" id="sub-prop-dyn">巡航動推力裕度充足</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">巡航進距比 (Advance Ratio J)</div>
+          <div class="mini-val" id="val-adv-j">0.46</div>
+          <div class="mini-sub" id="sub-adv-j">固定翼效率甜蜜點: 0.4 ~ 0.8</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">航電與任務酬載恆定功耗</div>
+          <div class="mini-val" id="val-fw-av-w">35 W</div>
+          <div class="mini-sub"><input type="range" id="slider-fw-avionics" min="5" max="250" step="5" value="35" style="margin:2px 0;"></div>
+        </div>
+      </div>
+
+      <div id="prop-match-banner" class="status-banner ok">
+        <span>✅ Pitch Speed 充裕，高於目標巡航速度 1.6× 以上，平飛不會無力失速。</span>
+      </div>
+    </div>
+
+    <!-- 3.3 巡航速度、風速與續航曲線 -->
+    <div class="card-box">
+      <div class="section-title">
+        <span>3.3 巡航速度、風速影響與續航／航程試算</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="action-chip-btn" onclick="setCruiseOpt('minP')">🎯 一鍵帶入最長航時速度</button>
+          <button class="action-chip-btn" onclick="setCruiseOpt('bestLD')">🎯 一鍵帶入最遠航程速度</button>
+          <button class="action-chip-btn" onclick="setCruiseOpt('wind')">🌬️ 一鍵帶入抗風最佳速度</button>
+        </div>
+      </div>
+
+      <div class="controls-grid cols-2">
+        <div class="control-group tint-green">
+          <div class="control-header">
+            <span>設定巡航空速 (Cruise TAS)</span>
+            <span class="control-val" id="lbl-cruise-v">20.0 m/s (72.0 km/h)</span>
+          </div>
+          <input type="range" id="slider-cruise-v" min="8.0" max="65.0" step="0.5" value="20.0">
+        </div>
+
+        <div class="control-group tint-gray">
+          <div class="control-header">
+            <span>環境風速 (+順風 / -逆風)</span>
+            <span class="control-val" id="lbl-wind-v">0.0 m/s (無風)</span>
+          </div>
+          <input type="range" id="slider-wind-v" min="-20.0" max="20.0" step="0.5" value="0.0">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-wind-v', -10)">-10 m/s (強逆風)</button>
+            <button class="preset-btn" onclick="setVal('slider-wind-v', -5)">-5 m/s (逆風)</button>
+            <button class="preset-btn" onclick="setVal('slider-wind-v', 0)">0 (靜風)</button>
+            <button class="preset-btn" onclick="setVal('slider-wind-v', 5)">+5 m/s (順風)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-metrics-grid cols-5">
+        <div class="mini-card">
+          <div class="mini-label">巡航升阻比 (L/D) & 需推力</div>
+          <div class="mini-val" id="val-cr-ld">14.2</div>
+          <div class="mini-sub" id="sub-cr-thrust">需推力: 13.8 N</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">巡航總功耗 & 電池電流</div>
+          <div class="mini-val" id="val-cr-power">489 W</div>
+          <div class="mini-sub" id="sub-cr-amp">電流: 11.3 A (0.38 C)</div>
+        </div>
+        <div class="mini-card highlight">
+          <div class="mini-label">預估巡航續航時間</div>
+          <div class="mini-val" id="val-cr-time">139.8 min</div>
+          <div class="mini-sub" id="sub-cr-maxtime">最長航時極限: 151.2m (@16.5m/s)</div>
+        </div>
+        <div class="mini-card info">
+          <div class="mini-label">對地航程 (含風速修正)</div>
+          <div class="mini-val" id="val-cr-range">167.8 km</div>
+          <div class="mini-sub" id="sub-cr-airrange">空中里程: 167.8 km</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">單位距離能耗</div>
+          <div class="mini-val" id="val-cr-whkm">6.8 Wh/km</div>
+          <div class="mini-sub" id="sub-cr-vopt">頂風最佳: 72.0 km/h</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-header">
+          <span style="font-size:0.88rem; font-weight:700; color:var(--text);">🔋 巡航速度 vs. 續航時間 & 對地航程曲線</span>
+          <div style="font-size:0.75rem; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap;">
+            <span><i class="dot" style="background:#16a34a"></i> 續航時間 (min)</span>
+            <span><i class="dot" style="background:#0284c7"></i> 對地航程 (km)</span>
+            <span><i class="dot" style="background:#dc2626"></i> 當前巡航點</span>
+          </div>
+        </div>
+        <canvas id="enduranceChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Tab 4: 起飛與著陸性能 ================= -->
+  <div class="tab-pane" id="tab-pane-4">
+    <div class="card-box">
+      <div class="section-title">
+        <span class="title-with-help">
+          <span>4.1 彈射起飛離架軌跡試算</span>
+          <button class="help-btn" onclick="openHelp('catapult')" title="查看計算原理">?</button>
+        </span>
         <span id="catapult-badge" style="font-size:0.78rem; font-weight:700; color:var(--success);">✅ 安全離架</span>
       </div>
 
       <div class="controls-grid">
-        <!-- 彈射初速 -->
         <div class="control-group tint-blue">
           <div class="control-header">
-            <span>彈射出架初速 (V0)</span>
+            <span>彈射出架初速 (V<sub>0</sub>)</span>
             <span class="control-val" id="lbl-cat-v0">12.0 m/s (43.2 km/h)</span>
           </div>
           <input type="range" id="slider-cat-v0" min="0" max="35" step="0.5" value="12.0">
           <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-cat-v0', 5)">5 m/s (手擲)</button>
+            <button class="preset-btn" onclick="setVal('slider-cat-v0', 6)">6 m/s (手擲)</button>
             <button class="preset-btn" onclick="setVal('slider-cat-v0', 12)">12 m/s (橡筋架)</button>
             <button class="preset-btn" onclick="setVal('slider-cat-v0', 20)">20 m/s (氣動彈射)</button>
           </div>
         </div>
 
-        <!-- 彈射仰角 -->
         <div class="control-group tint-purple">
           <div class="control-header">
             <span>彈射導軌仰角 (Launch Angle θ)</span>
@@ -399,115 +1217,132 @@
           </div>
         </div>
 
-        <!-- 發射推力 -->
         <div class="control-group tint-green">
           <div class="control-header">
-            <span>發動機可用推力 (Thrust T)</span>
-            <span class="control-val" id="lbl-cat-thrust">55.0 N (約 5.6 kgf)</span>
+            <span>發動機起飛可用推力 (T<sub>launch</sub>)</span>
+            <span class="control-val" id="lbl-cat-thrust">55.0 N (5.6 kgf)</span>
           </div>
-          <input type="range" id="slider-cat-thrust" min="5" max="350" step="5" value="55.0">
+          <input type="range" id="slider-cat-thrust" min="5" max="500" step="5" value="55.0">
           <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-cat-thrust', 20)">20 N</button>
+            <button class="preset-btn" onclick="setVal('slider-cat-thrust', 18)">18 N</button>
             <button class="preset-btn" onclick="setVal('slider-cat-thrust', 55)">55 N</button>
-            <button class="preset-btn" onclick="setVal('slider-cat-thrust', 120)">120 N</button>
+            <button class="preset-btn" onclick="setVal('slider-cat-thrust', 150)">150 N</button>
           </div>
         </div>
       </div>
 
-      <!-- 彈射 2D 軌跡圖 -->
       <div class="chart-container">
         <div class="chart-header">
-          <span style="font-size:0.88rem; font-weight:700; color:var(--text);">🚀 彈射起飛高度變化曲線圖</span>
+          <span style="font-size:0.88rem; font-weight:700; color:var(--text);">🚀 彈射起飛 2D 高度軌跡圖</span>
           <span id="cat-traj-note" style="font-size:0.75rem; color:var(--muted);">X 軸: 水平位移 (m) ｜ Y 軸: 垂直相對高度 (m)</span>
         </div>
         <canvas id="catapultChart"></canvas>
       </div>
     </div>
-  </div>
 
-  <!-- ================= Tab 3: 性能曲線與包絡線 ================= -->
-  <div class="tab-pane" id="tab-pane-3">
+    <!-- 4.2 跑道滑跑起降距離評估 -->
     <div class="card-box">
       <div class="section-title">
-        <span>氣動參數與推力設定</span>
+        <span class="title-with-help">
+          <span>4.2 跑道滑跑起飛與著陸距離試算</span>
+          <button class="help-btn" onclick="openHelp('runway')" title="查看計算原理">?</button>
+        </span>
+        <span style="font-size:0.75rem; color:var(--muted);">適用傳統輪式起落架跑道起降評估（含 15m 越障距離）</span>
       </div>
 
       <div class="controls-grid">
-        <!-- 展弦比 AR -->
-        <div class="control-group tint-blue">
-          <div class="control-header">
-            <span>機翼展弦比 (Aspect Ratio, AR)</span>
-            <span class="control-val" id="lbl-env-ar">15.0</span>
-          </div>
-          <input type="range" id="slider-env-ar" min="4.0" max="25.0" step="0.5" value="15.0">
-          <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-env-ar', 8.0)">8 (飛翼/三角)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-ar', 12.0)">12 (標準巡航)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-ar', 15.0)">15 (大展弦比)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-ar', 20.0)">20 (滑翔機)</button>
-          </div>
-        </div>
-
-        <!-- 奧斯瓦爾德效率因子 e -->
-        <div class="control-group tint-purple">
-          <div class="control-header">
-            <span>奧斯瓦爾德效率因子 (e)</span>
-            <span class="control-val" id="lbl-env-e">0.80</span>
-          </div>
-          <input type="range" id="slider-env-e" min="0.60" max="0.95" step="0.02" value="0.80">
-          <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-env-e', 0.72)">0.72 (典型矩形翼)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-e', 0.80)">0.80 (梯形平直翼)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-e', 0.90)">0.90 (橢圓/加裝翼尖)</button>
-          </div>
-        </div>
-
-        <!-- 最大升力係數 CL_max -->
-        <div class="control-group tint-green">
-          <div class="control-header">
-            <span>失速最大升力係數 (CL_max)</span>
-            <span class="control-val" id="lbl-env-clmax">1.50</span>
-          </div>
-          <input type="range" id="slider-env-clmax" min="1.00" max="2.40" step="0.05" value="1.50">
-          <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-env-clmax', 1.20)">1.20 (薄翼)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-clmax', 1.50)">1.50 (標準厚翼)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-clmax', 1.85)">1.85 (襟翼增升)</button>
-          </div>
-        </div>
-
-        <!-- 零升力阻力係數 CD_0 -->
         <div class="control-group tint-gray">
           <div class="control-header">
-            <span>全機零升力阻力 (CD0_total)</span>
-            <span class="control-val" id="lbl-env-cd0">0.040</span>
+            <span>地面滾動摩擦係數 (μ<sub>roll</sub>)</span>
+            <span class="control-val" id="lbl-mu-roll">0.04 (水泥跑道)</span>
           </div>
-          <input type="range" id="slider-env-cd0" min="0.015" max="0.080" step="0.002" value="0.040">
+          <input type="range" id="slider-mu-roll" min="0.02" max="0.12" step="0.01" value="0.04">
           <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-env-cd0', 0.025)">0.025 (極致流線)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-cd0', 0.040)">0.040 (標準無人機)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-cd0', 0.060)">0.060 (多外掛起落架)</button>
+            <button class="preset-btn" onclick="setVal('slider-mu-roll', 0.03)">0.03 (柏油)</button>
+            <button class="preset-btn" onclick="setVal('slider-mu-roll', 0.04)">0.04 (水泥)</button>
+            <button class="preset-btn" onclick="setVal('slider-mu-roll', 0.08)">0.08 (短草地)</button>
           </div>
         </div>
 
-        <!-- 地面靜推力 -->
+        <div class="control-group tint-amber">
+          <div class="control-header">
+            <span>著陸煞車減速係數 (μ<sub>brake</sub>)</span>
+            <span class="control-val" id="lbl-mu-brake">0.30</span>
+          </div>
+          <input type="range" id="slider-mu-brake" min="0.10" max="0.50" step="0.05" value="0.30">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-mu-brake', 0.15)">0.15 (無煞車滑行)</button>
+            <button class="preset-btn" onclick="setVal('slider-mu-brake', 0.30)">0.30 (一般煞車)</button>
+            <button class="preset-btn" onclick="setVal('slider-mu-brake', 0.45)">0.45 (重煞)</button>
+          </div>
+        </div>
+
         <div class="control-group tint-blue">
           <div class="control-header">
-            <span>海平面最大靜推力 (T_static)</span>
+            <span>越障安全高度 (Obstacle)</span>
+            <span class="control-val" id="lbl-obs-h">15 m</span>
+          </div>
+          <input type="range" id="slider-obs-h" min="5" max="30" step="5" value="15">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-obs-h', 10)">10 m</button>
+            <button class="preset-btn" onclick="setVal('slider-obs-h', 15)">15 m (標準 50ft)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-metrics-grid">
+        <div class="mini-card info">
+          <div class="mini-label">起飛地面滑跑距離 (S<sub>g</sub>)</div>
+          <div class="mini-val" id="val-to-ground">42.6 m</div>
+          <div class="mini-sub" id="sub-to-time">離地時間: 4.8 s (@ 1.2×V_stall)</div>
+        </div>
+        <div class="mini-card highlight">
+          <div class="mini-label">起飛總場長 (含越障爬升)</div>
+          <div class="mini-val" id="val-to-total">148.2 m</div>
+          <div class="mini-sub" id="sub-to-climb">越障爬升段: 105.6 m</div>
+        </div>
+        <div class="mini-card">
+          <div class="mini-label">進場下滑段 (3° 下滑道)</div>
+          <div class="mini-val" id="val-ldg-air">286.2 m</div>
+          <div class="mini-sub" id="sub-ldg-vapp">進場速度 (1.3×V_stall): 68.4 km/h</div>
+        </div>
+        <div class="mini-card warn">
+          <div class="mini-label">著陸觸地煞停距離 (S<sub>brake</sub>)</div>
+          <div class="mini-val" id="val-ldg-ground">48.5 m</div>
+          <div class="mini-sub" id="sub-ldg-total">著陸總需跑道: 334.7 m</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Tab 5: 性能曲線與包絡線 ================= -->
+  <div class="tab-pane" id="tab-pane-5">
+    <div class="card-box">
+      <div class="section-title">
+        <span class="title-with-help">
+          <span>5.1 全機推力、爬升與包絡線進階參數</span>
+          <button class="help-btn" onclick="openHelp('envelope')" title="查看計算原理">?</button>
+        </span>
+        <span style="font-size:0.75rem; color:var(--muted);">與 Tab 1~3 氣動與質量參數即時連動</span>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group tint-blue">
+          <div class="control-header">
+            <span>海平面最大靜推力 (T<sub>static</sub>)</span>
             <span class="control-val" id="lbl-env-thrust">68.7 N (7.0 kgf)</span>
           </div>
-          <input type="range" id="slider-env-thrust" min="10" max="500" step="5" value="68.7">
+          <input type="range" id="slider-env-thrust" min="10" max="600" step="5" value="68.7">
           <div class="preset-btns">
-            <button class="preset-btn" onclick="setVal('slider-env-thrust', 18)">18 N (2kg輕推)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-thrust', 68.7)">68.7 N (標準)</button>
-            <button class="preset-btn" onclick="setVal('slider-env-thrust', 200)">200 N (高推重大機)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-thrust', 18)">18 N</button>
+            <button class="preset-btn" onclick="setVal('slider-env-thrust', 68.7)">68.7 N</button>
+            <button class="preset-btn" onclick="setVal('slider-env-thrust', 320)">320 N</button>
           </div>
         </div>
 
-        <!-- 分析上限高度 -->
         <div class="control-group tint-purple">
           <div class="control-header">
-            <span>計算上限高度 (H_max)</span>
+            <span>分析上限高度 (H<sub>max</sub>)</span>
             <span class="control-val" id="lbl-env-hmax">5,000 m</span>
           </div>
           <input type="range" id="slider-env-hmax" min="1000" max="10000" step="500" value="5000">
@@ -517,18 +1352,30 @@
             <button class="preset-btn" onclick="setVal('slider-env-hmax', 8000)">8,000 m</button>
           </div>
         </div>
+
+        <div class="control-group tint-amber">
+          <div class="control-header">
+            <span>機體結構過載限制 (Max Load G)</span>
+            <span class="control-val" id="lbl-env-gmax">4.0 G</span>
+          </div>
+          <input type="range" id="slider-env-gmax" min="2.0" max="8.0" step="0.5" value="4.0">
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="setVal('slider-env-gmax', 3.0)">3.0 G (長航輕結構)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-gmax', 4.0)">4.0 G (標準)</button>
+            <button class="preset-btn" onclick="setVal('slider-env-gmax', 6.0)">6.0 G (高機動)</button>
+          </div>
+        </div>
       </div>
 
-      <!-- 圖表區塊與切換選單 -->
       <div class="chart-container">
         <div class="chart-header">
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span style="font-size:0.9rem; font-weight:700; color:var(--text);">📊 性能圖表切換：</span>
             <select class="chart-select" id="sel-chart" onchange="renderActiveChart()">
               <option value="1">1. 飛行包絡線 (Flight Envelope / V-h Diagram)</option>
-              <option value="2">2. 巡航推力需求圖 (Cruise Speed vs. Required Thrust)</option>
-              <option value="3">3. 俯衝加速度曲線 (Acceleration vs. Speed during Dive)</option>
-              <option value="4">4. 俯衝改出 G 力與轉彎角速度 (Potential G-force during Pull-out)</option>
+              <option value="2">2. 巡航推力需求與可用推力圖 (Thrust Required vs. Available)</option>
+              <option value="3">3. 俯衝加速度曲線 (Dive Acceleration vs. Speed)</option>
+              <option value="4">4. 俯衝改出 G 力與轉彎性能 (Load Factor &amp; Turn Rate)</option>
               <option value="5">5. 海平面爬升率曲線 (Rate of Climb vs. Velocity)</option>
               <option value="6">6. 升阻比曲線 (Lift-to-Drag Ratio vs. Velocity)</option>
             </select>
@@ -540,75 +1387,23 @@
     </div>
   </div>
 
-  <!-- 底部計算公式與參考說明 -->
-  <div class="theory-card">
-    <div class="section-title">
-      <span>📐 計算公式與參考說明</span>
-      <span style="font-size:0.75rem; color:var(--muted);">包含標準大氣、機翼升阻比與彈射運動學速算公式</span>
+</div>
+
+<!-- 浮動計算參考 Modal -->
+<div class="modal-backdrop" id="help-modal" onclick="closeHelpOnBackdrop(event)">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h3 id="modal-title">計算原理與公式說明</h3>
+      <button class="modal-close" onclick="closeHelp()" aria-label="關閉">×</button>
     </div>
-
-    <div class="theory-grid">
-      <!-- 算式 1 -->
-      <div class="formula-block">
-        <div class="formula-title">1. 機翼升力平衡方程式與失速速度</div>
-        <div class="formula-box">
-          L = W = 0.5 × ρ × V² × S × CL<br>
-          V_stall = √[ (2 × W) / (ρ × S × CL_max) ]<br>
-          S_req = W / (0.5 × ρ × V² × CL)
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>平飛時飛機升力平衡總重力 $W$。翼載荷 $W/S$ 決定起降失速速度門檻與抗側風巡航穩定性。
-        </p>
-      </div>
-
-      <!-- 算式 2 -->
-      <div class="formula-block">
-        <div class="formula-title">2. 拋物線阻力極曲線與誘導阻力因子</div>
-        <div class="formula-box">
-          CD = CD_0 + k × CL²<br>
-          k = 1 / (π × AR × e)<br>
-          (L/D)_max = 1 / [ 2 × √(CD_0 × k) ]
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>全機阻力由寄生阻力 $C_{D0}$（機翼、機身等形阻與摩擦阻力）與升力誘發的下洗誘導阻力 $k C_L^2$ 組成。大展弦比 $AR$ 能降低誘導阻力係數 $k$。
-        </p>
-      </div>
-
-      <!-- 算式 3 -->
-      <div class="formula-block">
-        <div class="formula-title">3. ISA 標準大氣與高空推力衰減</div>
-        <div class="formula-box">
-          T(h) = T_sl - 0.0065 × h   [K]<br>
-          ρ(h) = p(h) / (287.05 × T(h))<br>
-          T_avail = T_sl × (ρ/ρ_sl)^0.7 × (1 - 0.2 M + 0.1 M²)
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>隨海拔上升，大氣溫度與氣壓持續衰減。推進發動機的可用推力受空氣密度比與進氣速度修正。
-        </p>
-      </div>
-
-      <!-- 算式 4 -->
-      <div class="formula-block">
-        <div class="formula-title">4. 彈射起飛運動學與離架最低高度</div>
-        <div class="formula-box">
-          a_x = T / m<br>
-          t = (V_target - V_0x) / a_x<br>
-          a_y = (L_avg - W) / m<br>
-          H_vertex = V_0y × t_v + 0.5 × a_y × t_v²  (t_v = -V_0y / a_y)
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>彈射架離架初速若低於升力完全平衡速度，重力大於升力將產生負向垂直淨加速度，飛機會出現下陷。計算拋物線頂點可評估離架安全性。
-        </p>
-      </div>
-    </div>
+    <div class="modal-body" id="modal-body"></div>
   </div>
-
 </div>
 
 <script>
   const g = 9.81;
 
-  // DOM 元素快取
+  // --- DOM Cache ---
   const sMass = document.getElementById('slider-mass');
   const sCl = document.getElementById('slider-cl');
   const sRho = document.getElementById('slider-rho');
@@ -616,33 +1411,265 @@
   const sWingArea = document.getElementById('slider-wing-area');
   const sSafeFactor = document.getElementById('slider-safe-factor');
 
+  const sEnvAr = document.getElementById('slider-env-ar');
+  const sTaper = document.getElementById('slider-taper');
+  const sSweep = document.getElementById('slider-sweep');
+  const sShRatio = document.getElementById('slider-sh-ratio');
+  const sSvRatio = document.getElementById('slider-sv-ratio');
+  const sTailArm = document.getElementById('slider-tail-arm');
+
+  const sXle = document.getElementById('slider-xle');
+  const cgXFrame = document.getElementById('cg-x-frame');
+  const cgXProp = document.getElementById('cg-x-prop');
+  const cgXEnergy = document.getElementById('cg-x-energy');
+  const cgXPay = document.getElementById('cg-x-pay');
+
+  const sCdWt = document.getElementById('slider-cd-wt');
+  const sCdFuse = document.getElementById('slider-cd-fuse');
+  const sCdPay = document.getElementById('slider-cd-pay');
+  const sCdGear = document.getElementById('slider-cd-gear');
+  const sCdVtol = document.getElementById('slider-cd-vtol');
+  const sCdMult = document.getElementById('slider-cd-mult');
+  const sEnvE = document.getElementById('slider-env-e');
+  const sEnvClMax = document.getElementById('slider-env-clmax');
+
+  const sWFrame = document.getElementById('slider-w-frame');
+  const sWProp = document.getElementById('slider-w-prop');
+  const sWAv = document.getElementById('slider-w-av');
+  const sWPay = document.getElementById('slider-w-pay');
+
+  const sBatS = document.getElementById('slider-bat-s');
+  const sBatP = document.getElementById('slider-bat-p');
+  const sBatCap = document.getElementById('slider-bat-cap');
+  const sWBat = document.getElementById('slider-w-bat');
+  const sBatDod = document.getElementById('slider-bat-dod');
+  const sVtolSec = document.getElementById('slider-vtol-sec');
+
+  const sWFuel = document.getElementById('slider-w-fuel');
+  const sBsfc = document.getElementById('slider-bsfc');
+  const sFuelRes = document.getElementById('slider-fuel-res');
+
+  const sFwPropD = document.getElementById('slider-fw-prop-d');
+  const sFwPropP = document.getElementById('slider-fw-prop-p');
+  const sFwKv = document.getElementById('slider-fw-kv');
+  const sEtaProp = document.getElementById('slider-eta-prop');
+  const sEtaMotor = document.getElementById('slider-eta-motor');
+  const sFwAvionics = document.getElementById('slider-fw-avionics');
+
+  const sCruiseV = document.getElementById('slider-cruise-v');
+  const sWindV = document.getElementById('slider-wind-v');
+
   const sCatV0 = document.getElementById('slider-cat-v0');
   const sCatAngle = document.getElementById('slider-cat-angle');
   const sCatThrust = document.getElementById('slider-cat-thrust');
+  const sMuRoll = document.getElementById('slider-mu-roll');
+  const sMuBrake = document.getElementById('slider-mu-brake');
+  const sObsH = document.getElementById('slider-obs-h');
 
-  const sEnvAr = document.getElementById('slider-env-ar');
-  const sEnvE = document.getElementById('slider-env-e');
-  const sEnvClMax = document.getElementById('slider-env-clmax');
-  const sEnvCd0 = document.getElementById('slider-env-cd0');
   const sEnvThrust = document.getElementById('slider-env-thrust');
   const sEnvHmax = document.getElementById('slider-env-hmax');
+  const sEnvGmax = document.getElementById('slider-env-gmax');
 
   let currentTab = 1;
-  let sizingMode = 'area'; // 'area' (speed -> area) or 'speed' (area -> speed)
+  let sizingMode = 'area';
+  let energyMode = 'electric';
+  let syncMassFromWeights = true;
+  let currentLayout = 'conv';
+  let cachedOpt = { vMinP: 16, vBestLd: 18, vWindOpt: 18, propStaticN: 68.7 };
 
+  // --- Help Modal Dictionary ---
+  const HELP_DOCS = {
+    overview: {
+      title: '固定翼設計工具箱總覽',
+      html: `
+        <p>本頁面將固定翼無人機的概念設計拆為五個相互連動的工程分頁，所有參數即時同步：</p>
+        <ul>
+          <li><strong>Tab 1 翼面幾何與穩定性：</strong>計算機翼面積、展長、MAC 平均氣動弦長、尾翼容積比 (V<sub>H</sub> / V<sub>V</sub>) 與重心靜餘度。</li>
+          <li><strong>Tab 2 阻力拆解與微調：</strong>將全機零升力阻力 C<sub>D0</sub> 拆為翼面、機身、外掛、起落架與 VTOL 機臂，並提供微調倍率對齊實測數據。</li>
+          <li><strong>Tab 3 配重、動力與續航：</strong>計算分項重量、螺旋槳 Pitch Speed 與進距比，並模擬純電或油動巡航續航與含風速對地航程。</li>
+          <li><strong>Tab 4 起飛與著陸性能：</strong>評估彈射離架 2D 掉高風險與跑道滑跑起降距離。</li>
+          <li><strong>Tab 5 性能曲線與包絡線：</strong>繪製 V-h 包絡線、推力需求、俯衝加速度、改出過載 G 值、爬升率與升阻比等 6 張工程圖表。</li>
+        </ul>
+      `
+    },
+    wing_sizing: {
+      title: '機翼升力平衡與幾何尺寸公式',
+      html: `
+        <div class="formula-box">
+          L = W = 0.5 × ρ × V² × S × C<sub>L</sub><br>
+          S<sub>req</sub> = W / (0.5 × ρ × V² × C<sub>L</sub>)<br>
+          V<sub>stall</sub> = √[ (2 × W) / (ρ × S × C<sub>L,max</sub>) ]
+        </div>
+        <p><strong>工程說明：</strong></p>
+        <ul>
+          <li><strong>翼載荷 (W/S)：</strong>決定失速下限與抗陣風能力。輕載長航機常在 5~15 kg/m²，高速偵察機可達 20~40 kg/m²。</li>
+          <li><strong>安全起飛倍率：</strong>FAA / 無人機實務常取 1.15~1.30 × V<sub>stall</sub> 作為安全離地或爬升門檻，避免離架失速。</li>
+        </ul>
+      `
+    },
+    geometry_tail: {
+      title: '平均氣動弦長 (MAC) 與尾翼容積比',
+      html: `
+        <div class="formula-box">
+          b = √(S × AR) ,  C<sub>r</sub> = 2S / [b × (1 + λ)] ,  C<sub>t</sub> = λ × C<sub>r</sub><br>
+          MAC = (2/3) × C<sub>r</sub> × (1 + λ + λ²) / (1 + λ)<br>
+          V<sub>H</sub> = (S<sub>H</sub> × L<sub>t</sub>) / (S × MAC) ,  V<sub>V</sub> = (S<sub>V</sub> × L<sub>t</sub>) / (S × b)
+        </div>
+        <p><strong>常規無人機建議區間：</strong></p>
+        <ul>
+          <li><strong>水平尾翼容積比 V<sub>H</sub>：</strong>0.40 ~ 0.70（過小俯仰阻尼不足，過大配重與寄生阻力增加）。</li>
+          <li><strong>垂直尾翼容積比 V<sub>V</sub>：</strong>0.025 ~ 0.055（維持航向靜穩定性與抗側風偏航）。</li>
+          <li>飛翼布局無獨立尾翼時，可將 S<sub>H</sub> 設為 0 並改由 S 型自穩翼剖面與翼梢小翼提供俯仰/航向穩定。</li>
+        </ul>
+      `
+    },
+    cg_sm: {
+      title: '全機重心 (CG) 與靜餘度 (Static Margin)',
+      html: `
+        <div class="formula-box">
+          X<sub>CG</sub> = Σ(m<sub>i</sub> × X<sub>i</sub>) / Σm<sub>i</sub><br>
+          X<sub>NP</sub> ≈ X<sub>AC,wing</sub> + 0.65 × V<sub>H</sub> × MAC<br>
+          Static Margin (SM) = (X<sub>NP</sub> - X<sub>CG</sub>) / MAC × 100%
+        </div>
+        <p><strong>實務判讀：</strong></p>
+        <ul>
+          <li>假設主翼氣動中心位於 25% MAC，尾翼效率與下洗修正綜合因子約 0.65。</li>
+          <li><strong>SM 落於 8% ~ 20%：</strong>常規固定翼最佳穩定區間（通常對應 CG 位於 25% ~ 35% MAC）。</li>
+          <li>若 SM &lt; 5% 飛機俯仰極度敏感甚至發散；若 SM &gt; 25% 機頭過重，升降舵配平阻力劇增且起降難拉起。</li>
+        </ul>
+      `
+    },
+    drag_breakdown: {
+      title: '拋物線阻力極曲線與寄生阻力拆解',
+      html: `
+        <div class="formula-box">
+          C<sub>D0,total</sub> = (C<sub>D0,wing+tail</sub> + C<sub>D0,fuse</sub> + ΔC<sub>D0,pay</sub> + ΔC<sub>D0,gear</sub> + ΔC<sub>D0,vtol</sub>) × η<sub>drag</sub><br>
+          k = 1 / (π × AR × e) ,  C<sub>D</sub> = C<sub>D0</sub> + k × C<sub>L</sub>²<br>
+          (L/D)<sub>max</sub> = 1 / [ 2 × √(C<sub>D0</sub> × k) ]
+        </div>
+        <p><strong>為什麼需要拆解與微調？</strong></p>
+        <ul>
+          <li>純光滑固定翼 C<sub>D0</sub> 可低至 0.020~0.030；但加上起落架、光電吊艙或 VTOL 垂起機臂與停轉槳後，C<sub>D0</sub> 常躍升至 0.045~0.065。</li>
+          <li>當<strong>寄生阻力 D<sub>0</sub> 與誘導阻力 D<sub>i</sub> 相等</strong>時（圖表兩線交叉點），即為總阻力最低、升阻比最大 (L/D)<sub>max</sub> 的最佳滑翔與最遠航程速度。</li>
+          <li>透過 <strong>η<sub>drag</sub> 微調倍率</strong>，可用實飛電流/空速反推校正整機氣動阻力。</li>
+        </ul>
+      `
+    },
+    endurance: {
+      title: '固定翼巡航功率、續航時間與航程公式',
+      html: `
+        <div class="formula-box">
+          P<sub>aero</sub> = D × V = 0.5 × ρ × V³ × S × C<sub>D0</sub> + (2 × k × W²) / (ρ × V × S)<br>
+          P<sub>total</sub> = P<sub>aero</sub> / (η<sub>prop</sub> × η<sub>motor</sub>) + P<sub>avionics</sub><br>
+          E<sub>electric</sub> = E<sub>usable</sub> / P<sub>total</sub> ,  R<sub>ground</sub> = (V + V<sub>wind</sub>) × E
+        </div>
+        <p><strong>油動模式 (Breguet 航程積分)：</strong>計入飛行過程中燃油消耗使機重減輕之效應，採用平均推力功率與 BSFC (g/kW·h) 搭配對數質量比 ln(W<sub>start</sub>/W<sub>end</sub>) 估算。</p>
+        <p><strong>兩個重要特徵速度：</strong></p>
+        <ul>
+          <li><strong>最長航時速度 V<sub>minP</sub>：</strong>純氣動理論為 (L/D)<sub>max</sub> 速度的 0.76 倍（C<sub>L</sub><sup>3/2</sup>/C<sub>D</sub> 最大點），計入航電恆定功耗後會略高於此值。</li>
+          <li><strong>頂風最佳航速：</strong>面對逆風時必須適當加速（Carson 修正），系統會自動數值搜尋使「對地速度 / 總功耗」最大的空速點。</li>
+        </ul>
+      `
+    },
+    prop_matching: {
+      title: '固定翼螺旋槳 Pitch Speed 與動推力估算',
+      html: `
+        <div class="formula-box">
+          V<sub>pitch</sub> = RPM<sub>full</sub> × Pitch<sub>in</sub> × 0.0254 / 60  [m/s]<br>
+          Advance Ratio J = V<sub>cruise</sub> / (n × D<sub>m</sub>)<br>
+          T(V) ≈ 4.39×10⁻⁸ × RPM × (D<sub>in</sub><sup>3.5</sup> / √P<sub>in</sub>) × (V<sub>pitch</sub> - V)
+        </div>
+        <p><strong>選槳核心原則：</strong></p>
+        <ul>
+          <li>多旋翼著重靜態高力效 (低螺距)；固定翼高速平飛時若螺旋槳 <strong>Pitch Speed (V<sub>pitch</sub>)</strong> 低於巡航速度，槳葉攻角變負會產生煞車阻力！</li>
+          <li>一般建議滿油門 Pitch Speed 至少高於目標巡航速度 <strong>1.4 ~ 1.8 倍</strong>，且巡航進距比 J 落於 0.4 ~ 0.8 區間效率最佳。</li>
+        </ul>
+      `
+    },
+    catapult: {
+      title: '彈射起飛運動學與掉高判斷',
+      html: `
+        <div class="formula-box">
+          a<sub>x</sub> = T<sub>launch</sub> / m ,  t = (V<sub>target</sub> - V<sub>0x</sub>) / a<sub>x</sub><br>
+          a<sub>y</sub> = (L<sub>avg</sub> - W) / m<br>
+          H<sub>vertex</sub> = V<sub>0y</sub> × t<sub>v</sub> + 0.5 × a<sub>y</sub> × t<sub>v</sub>²  (t<sub>v</sub> = -V<sub>0y</sub> / a<sub>y</sub>)
+        </div>
+        <p>離架初速若低於該迎角下升力平衡所需速度，淨垂直加速度為負值，飛機會先下陷再隨加速抬升。若 H<sub>min</sub> 過負，需增加彈射初速、仰角或提高發射架離地高度。</p>
+      `
+    },
+    runway: {
+      title: '跑道滑跑起飛與著陸距離公式',
+      html: `
+        <div class="formula-box">
+          S<sub>g</sub> = V<sub>LOF</sub>² / (2 × a<sub>avg</sub>) ,  a<sub>avg</sub> = [ T - D<sub>0.7V</sub> - μ<sub>roll</sub>(W - L<sub>0.7V</sub>) ] / m<br>
+          S<sub>air,TO</sub> ≈ H<sub>obs</sub> / tan(γ) ,  sin(γ) ≈ (T - D) / W<br>
+          S<sub>brake</sub> ≈ V<sub>TD</sub>² / (2 × g × μ<sub>brake</sub>)
+        </div>
+        <p>起飛以 0.7×V<sub>LOF</sub> 作為加速段等效平均氣動速度估算地面摩擦與阻力；著陸包含 3° 下滑道越障進場段與觸地煞車滑行段。</p>
+      `
+    },
+    envelope: {
+      title: 'ISA 大氣模型、俯衝與過載性能',
+      html: `
+        <div class="formula-box">
+          T(h) = T<sub>sl</sub> - 0.0065×h ,  ρ(h) = p(h) / (287.05 × T(h))<br>
+          T<sub>avail</sub> = T<sub>sl</sub> × (ρ/ρ<sub>sl</sub>)<sup>0.7</sup> × (1 - 0.2M + 0.1M²)<br>
+          n<sub>max</sub> = min(G<sub>limit</sub>, 0.5×ρ×V²×S×C<sub>L,max</sub> / W)<br>
+          Turn Rate ω = g × √(n² - 1) / V  [rad/s]
+        </div>
+        <p>圖表 3 繪製不同俯衝角下的淨加速度隨空速變化（穿越 0 線即終端俯衝極速）；圖表 4 呈現隨速度上升之氣動過載能力，拐點速度 (Corner Speed) 即達到結構最大 G 限制且轉彎角速度最大的最佳格鬥/機動速度。</p>
+      `
+    }
+  };
+
+  function openHelp(key) {
+    const doc = HELP_DOCS[key] || HELP_DOCS.overview;
+    document.getElementById('modal-title').textContent = doc.title;
+    document.getElementById('modal-body').innerHTML = doc.html + `
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;">
+        <a href="Theory_Reference.html#fixedwing" style="text-decoration:none; color:var(--accent); font-size:0.8rem; font-weight:700;">📖 閱讀完整《原理解說與參數參考手冊》 →</a>
+      </div>
+    `;
+    document.getElementById('help-modal').classList.add('open');
+  }
+  function closeHelp() {
+    document.getElementById('help-modal').classList.remove('open');
+  }
+  function closeHelpOnBackdrop(e) {
+    if (e.target.id === 'help-modal') closeHelp();
+  }
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHelp(); });
+
+  // --- UI / Mode Controls ---
   function setVal(id, val) {
     document.getElementById(id).value = val;
     update();
   }
 
+  function setManualMass(val) {
+    syncMassFromWeights = false;
+    sMass.value = val;
+    update();
+  }
+
+  function toggleMassSync() {
+    syncMassFromWeights = !syncMassFromWeights;
+    update();
+  }
+
+  function setDragSlider(id, val) {
+    document.getElementById(id).value = val;
+    currentLayout = 'custom';
+    update();
+  }
+
   function switchTab(idx) {
     currentTab = idx;
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 5; i++) {
       document.getElementById('tab-btn-' + i).classList.toggle('active', i === idx);
       document.getElementById('tab-pane-' + i).classList.toggle('active', i === idx);
     }
-    if (idx === 2) drawCatapultChart();
-    if (idx === 3) renderActiveChart();
+    redrawTabCanvases();
   }
 
   function setSizingMode(mode) {
@@ -652,60 +1679,129 @@
     update();
   }
 
+  function setEnergyMode(mode) {
+    energyMode = mode;
+    document.getElementById('btn-energy-elec').classList.toggle('active', mode === 'electric');
+    document.getElementById('btn-energy-fuel').classList.toggle('active', mode === 'fuel');
+    document.getElementById('panel-electric').style.display = mode === 'electric' ? 'grid' : 'none';
+    document.getElementById('panel-fuel').style.display = mode === 'fuel' ? 'grid' : 'none';
+    update();
+  }
+
+  function applyLayoutDrag(type) {
+    currentLayout = type;
+    if (type === 'conv') {
+      sCdWt.value = 0.018; sCdFuse.value = 0.012; sCdPay.value = 0.004; sCdGear.value = 0.006; sCdVtol.value = 0.000;
+    } else if (type === 'twin') {
+      sCdWt.value = 0.018; sCdFuse.value = 0.014; sCdPay.value = 0.004; sCdGear.value = 0.006; sCdVtol.value = 0.000;
+    } else if (type === 'wing') {
+      sCdWt.value = 0.016; sCdFuse.value = 0.004; sCdPay.value = 0.002; sCdGear.value = 0.000; sCdVtol.value = 0.000;
+    } else if (type === 'vtol') {
+      sCdWt.value = 0.018; sCdFuse.value = 0.011; sCdPay.value = 0.004; sCdGear.value = 0.005; sCdVtol.value = 0.012;
+    }
+    ['conv', 'twin', 'wing', 'vtol'].forEach(k => {
+      document.getElementById('btn-layout-' + k).classList.toggle('active', k === type);
+    });
+    update();
+  }
+
+  function syncP50B(silent) {
+    const s = parseInt(sBatS.value);
+    const p = parseInt(sBatP.value);
+    const cells = s * p;
+    const cap = p * 5000;
+    const wtKg = ((cells * 70.5 + cells * 2.8 + 20) / 1000).toFixed(2);
+    sBatCap.value = cap;
+    sWBat.value = wtKg;
+    document.getElementById('note-bat-cap').textContent = `⚡ 已同步 P50B (${cap.toLocaleString()} mAh / ${p}P)`;
+    document.getElementById('note-bat-w').textContent = `⚡ 已同步 ${cells} 顆 P50B (${wtKg} kg)`;
+    if (!silent) update();
+  }
+
+  function setBatterySP(s, p) {
+    if (s !== null) sBatS.value = s;
+    if (p !== null) sBatP.value = p;
+    syncP50B();
+  }
+
+  function setFwProp(d, p) {
+    sFwPropD.value = d;
+    sFwPropP.value = p;
+    update();
+  }
+
+  function syncThrustToEnvelope() {
+    sEnvThrust.value = Math.min(600, Math.max(10, Math.round(cachedOpt.propStaticN)));
+    sCatThrust.value = Math.min(500, Math.max(5, Math.round(cachedOpt.propStaticN * 0.9)));
+    update();
+  }
+
+  function setCruiseOpt(kind) {
+    if (kind === 'minP') sCruiseV.value = cachedOpt.vMinP.toFixed(1);
+    else if (kind === 'bestLD') sCruiseV.value = cachedOpt.vBestLd.toFixed(1);
+    else if (kind === 'wind') sCruiseV.value = cachedOpt.vWindOpt.toFixed(1);
+    update();
+  }
+
   function applyPreset(type) {
+    syncMassFromWeights = true;
     if (type === 'handlaunch') {
-      sMass.value = 2.0;
-      sWingArea.value = 0.35;
-      sCl.value = 0.80;
-      sRho.value = 1.225;
-      sTargetSpeed.value = 14.0;
-      sSafeFactor.value = 1.20;
-      sCatV0.value = 9.0;
-      sCatAngle.value = 12.0;
-      sCatThrust.value = 18.0;
-      sEnvAr.value = 10.0;
-      sEnvE.value = 0.80;
-      sEnvClMax.value = 1.40;
-      sEnvCd0.value = 0.035;
-      sEnvThrust.value = 18.0;
-      sEnvHmax.value = 3000;
+      setEnergyMode('electric');
+      sWFrame.value = 0.75; sWProp.value = 0.18; sWAv.value = 0.15; sWPay.value = 0.30;
+      sBatS.value = 4; sBatP.value = 2; syncP50B(true); sBatDod.value = 88; sVtolSec.value = 0;
+      sWingArea.value = 0.35; sCl.value = 0.80; sRho.value = 1.225; sTargetSpeed.value = 14.0; sSafeFactor.value = 1.15;
+      sEnvAr.value = 10.0; sTaper.value = 0.65; sSweep.value = 4; sShRatio.value = 15; sSvRatio.value = 8; sTailArm.value = 3.1;
+      sXle.value = 0.25; cgXFrame.value = 0.32; cgXProp.value = 0.50; cgXEnergy.value = 0.23; cgXPay.value = 0.15;
+      applyLayoutDrag('wing'); sCdPay.value = 0.002; sCdGear.value = 0.000; sCdMult.value = 1.0;
+      sEnvE.value = 0.80; sEnvClMax.value = 1.40;
+      sFwPropD.value = 10; sFwPropP.value = 6; sFwKv.value = 900; sEtaProp.value = 0.72; sEtaMotor.value = 0.80; sFwAvionics.value = 12;
+      sCruiseV.value = 15.0; sWindV.value = 0;
+      sCatV0.value = 9.0; sCatAngle.value = 12.0; sCatThrust.value = 16.0;
+      sEnvThrust.value = 18.0; sEnvHmax.value = 3000; sEnvGmax.value = 4.0;
     } else if (type === 'medium') {
-      sMass.value = 20.0;
-      sWingArea.value = 1.00;
-      sCl.value = 1.20;
-      sRho.value = 1.225;
-      sTargetSpeed.value = 18.0;
-      sSafeFactor.value = 1.20;
-      sCatV0.value = 12.0;
-      sCatAngle.value = 10.0;
-      sCatThrust.value = 55.0;
-      sEnvAr.value = 15.0;
-      sEnvE.value = 0.80;
-      sEnvClMax.value = 1.50;
-      sEnvCd0.value = 0.040;
-      sEnvThrust.value = 68.7;
-      sEnvHmax.value = 5000;
+      setEnergyMode('electric');
+      sWFrame.value = 7.20; sWProp.value = 1.80; sWAv.value = 1.20; sWPay.value = 4.50;
+      sBatS.value = 12; sBatP.value = 6; syncP50B(true); sBatDod.value = 88; sVtolSec.value = 0; sWFuel.value = 3.5;
+      sWingArea.value = 1.00; sCl.value = 1.20; sRho.value = 1.225; sTargetSpeed.value = 18.0; sSafeFactor.value = 1.20;
+      sEnvAr.value = 15.0; sTaper.value = 0.60; sSweep.value = 3; sShRatio.value = 16; sSvRatio.value = 9; sTailArm.value = 3.2;
+      sXle.value = 0.55; cgXFrame.value = 0.72; cgXProp.value = 1.15; cgXEnergy.value = 0.52; cgXPay.value = 0.38;
+      applyLayoutDrag('conv'); sCdMult.value = 1.0;
+      sEnvE.value = 0.80; sEnvClMax.value = 1.50;
+      sFwPropD.value = 18; sFwPropP.value = 10; sFwKv.value = 210; sEtaProp.value = 0.76; sEtaMotor.value = 0.80; sFwAvionics.value = 35;
+      sCruiseV.value = 20.0; sWindV.value = 0;
+      sCatV0.value = 12.0; sCatAngle.value = 10.0; sCatThrust.value = 55.0;
+      sEnvThrust.value = 68.7; sEnvHmax.value = 5000; sEnvGmax.value = 4.0;
     } else if (type === 'heavy') {
-      sMass.value = 80.0;
-      sWingArea.value = 3.20;
-      sCl.value = 1.10;
-      sRho.value = 1.225;
-      sTargetSpeed.value = 28.0;
-      sSafeFactor.value = 1.20;
-      sCatV0.value = 22.0;
-      sCatAngle.value = 8.0;
-      sCatThrust.value = 240.0;
-      sEnvAr.value = 12.0;
-      sEnvE.value = 0.82;
-      sEnvClMax.value = 1.60;
-      sEnvCd0.value = 0.038;
-      sEnvThrust.value = 320.0;
-      sEnvHmax.value = 7000;
+      setEnergyMode('fuel');
+      sWFrame.value = 34.0; sWProp.value = 10.0; sWAv.value = 4.0; sWPay.value = 14.0;
+      sWFuel.value = 18.0; sBsfc.value = 450; sFuelRes.value = 15;
+      sWingArea.value = 3.20; sCl.value = 1.10; sRho.value = 1.225; sTargetSpeed.value = 28.0; sSafeFactor.value = 1.20;
+      sEnvAr.value = 12.0; sTaper.value = 0.55; sSweep.value = 4; sShRatio.value = 18; sSvRatio.value = 10; sTailArm.value = 3.4;
+      sXle.value = 1.10; cgXFrame.value = 1.38; cgXProp.value = 2.05; cgXEnergy.value = 1.18; cgXPay.value = 0.80;
+      applyLayoutDrag('twin'); sCdMult.value = 0.96;
+      sEnvE.value = 0.82; sEnvClMax.value = 1.60;
+      sFwPropD.value = 26; sFwPropP.value = 12; sFwKv.value = 120; sEtaProp.value = 0.78; sEtaMotor.value = 0.82; sFwAvionics.value = 90;
+      sCruiseV.value = 32.0; sWindV.value = 0;
+      sCatV0.value = 22.0; sCatAngle.value = 8.0; sCatThrust.value = 240.0;
+      sEnvThrust.value = 320.0; sEnvHmax.value = 7000; sEnvGmax.value = 4.5;
+    } else if (type === 'vtol') {
+      setEnergyMode('electric');
+      sWFrame.value = 4.20; sWProp.value = 2.10; sWAv.value = 0.90; sWPay.value = 1.30;
+      sBatS.value = 6; sBatP.value = 4; syncP50B(true); sBatDod.value = 88; sVtolSec.value = 60;
+      sWingArea.value = 0.72; sCl.value = 1.15; sRho.value = 1.225; sTargetSpeed.value = 19.0; sSafeFactor.value = 1.20;
+      sEnvAr.value = 11.5; sTaper.value = 0.65; sSweep.value = 2; sShRatio.value = 16; sSvRatio.value = 9; sTailArm.value = 3.0;
+      sXle.value = 0.45; cgXFrame.value = 0.58; cgXProp.value = 0.68; cgXEnergy.value = 0.42; cgXPay.value = 0.32;
+      applyLayoutDrag('vtol'); sCdMult.value = 1.0;
+      sEnvE.value = 0.78; sEnvClMax.value = 1.45;
+      sFwPropD.value = 15; sFwPropP.value = 8; sFwKv.value = 420; sEtaProp.value = 0.74; sEtaMotor.value = 0.80; sFwAvionics.value = 35;
+      sCruiseV.value = 20.0; sWindV.value = 0;
+      sCatV0.value = 16.0; sCatAngle.value = 8.0; sCatThrust.value = 50.0;
+      sEnvThrust.value = 58.0; sEnvHmax.value = 4500; sEnvGmax.value = 3.5;
     }
     update();
   }
 
-  // --- 大氣模型 ISA ---
+  // --- ISA Atmospheric Model ---
   function rho_h(h) {
     const T_sl = 288.15;
     const a_T = -0.0065;
@@ -718,9 +1814,7 @@
   }
 
   function speed_of_sound(h) {
-    const T_sl = 288.15;
-    const a_T = -0.0065;
-    const T_h = T_sl + a_T * Math.min(11000, h);
+    const T_h = 288.15 - 0.0065 * Math.min(11000, h);
     return Math.sqrt(1.4 * 287.05 * T_h);
   }
 
@@ -731,62 +1825,200 @@
     return T_static_sl * Math.pow(density_ratio, 0.7) * mach_corr;
   }
 
+  // --- Core Update ---
   function update() {
+    // 1. Weights & Energy Sum
+    const wFrame = parseFloat(sWFrame.value);
+    const wProp = parseFloat(sWProp.value);
+    const wAv = parseFloat(sWAv.value);
+    const wPay = parseFloat(sWPay.value);
+    const wBat = parseFloat(sWBat.value);
+    const wFuel = parseFloat(sWFuel.value);
+    const wEnergy = (energyMode === 'electric') ? wBat : wFuel;
+    const totalComponentsKg = wFrame + wProp + wAv + wPay + wEnergy;
+
+    if (syncMassFromWeights) {
+      sMass.value = Math.min(150, Math.max(0.8, totalComponentsKg)).toFixed(1);
+    }
+
+    const syncBtn = document.getElementById('btn-sync-mass-toggle');
+    if (syncMassFromWeights) {
+      syncBtn.textContent = `🔗 質量已同步 Tab 3 配重 (${totalComponentsKg.toFixed(1)} kg)`;
+      syncBtn.style.background = '#e0f2fe';
+    } else {
+      syncBtn.textContent = `🔓 獨立質量模式 (點擊同步 Tab 3: ${totalComponentsKg.toFixed(1)} kg)`;
+      syncBtn.style.background = '#f8fafc';
+    }
+
     const mass = parseFloat(sMass.value);
     const weight = mass * g;
     const cl = parseFloat(sCl.value);
     const rho = parseFloat(sRho.value);
     const safeFactor = parseFloat(sSafeFactor.value);
+
+    // 2. Drag Breakdown
+    const cdWt = parseFloat(sCdWt.value);
+    const cdFuse = parseFloat(sCdFuse.value);
+    const cdPay = parseFloat(sCdPay.value);
+    const cdGear = parseFloat(sCdGear.value);
+    const cdVtol = parseFloat(sCdVtol.value);
+    const cdMult = parseFloat(sCdMult.value);
+    const cd0Sum = cdWt + cdFuse + cdPay + cdGear + cdVtol;
+    const cd0 = Math.max(0.010, cd0Sum * cdMult);
+
     const ar = parseFloat(sEnvAr.value);
     const e = parseFloat(sEnvE.value);
     const clMax = parseFloat(sEnvClMax.value);
-    const cd0 = parseFloat(sEnvCd0.value);
-    const tStatic = parseFloat(sEnvThrust.value);
-    const hMax = parseFloat(sEnvHmax.value);
+    const k = 1.0 / (Math.PI * ar * e);
 
+    // 3. Wing Sizing & Geometry
     let wingArea = parseFloat(sWingArea.value);
     let targetSpeed = parseFloat(sTargetSpeed.value);
-
-    // 模式雙向連動
     if (sizingMode === 'area') {
-      // 依速度計算翼面積
-      wingArea = weight / (0.5 * rho * targetSpeed * targetSpeed * cl);
+      wingArea = Math.max(0.08, Math.min(8.0, weight / (0.5 * rho * targetSpeed * targetSpeed * cl)));
       sWingArea.value = wingArea.toFixed(2);
     } else {
-      // 依翼面積計算速度
       targetSpeed = Math.sqrt((2 * weight) / (rho * wingArea * cl));
       sTargetSpeed.value = targetSpeed.toFixed(1);
     }
 
     const wingSpan = Math.sqrt(wingArea * ar);
-    const meanChord = wingSpan / ar;
+    const meanGeomChord = wingSpan / ar;
+    const taper = parseFloat(sTaper.value);
+    const sweepDeg = parseFloat(sSweep.value);
+    const cRoot = (2 * wingArea) / (wingSpan * (1 + taper));
+    const cTip = taper * cRoot;
+    const mac = (2 / 3) * cRoot * ((1 + taper + taper * taper) / (1 + taper));
+    const yMac = (wingSpan / 6) * ((1 + 2 * taper) / (1 + taper));
+    const xMacLeOffset = yMac * Math.tan((sweepDeg * Math.PI) / 180);
+
+    const shRatio = parseFloat(sShRatio.value) / 100;
+    const svRatio = parseFloat(sSvRatio.value) / 100;
+    const tailArmMult = parseFloat(sTailArm.value);
+    const tailArm = tailArmMult * mac;
+    const shArea = wingArea * shRatio;
+    const svArea = wingArea * svRatio;
+    const vh = (shArea * tailArm) / (wingArea * mac);
+    const vv = (svArea * tailArm) / (wingArea * wingSpan);
+
+    // 4. CG & Static Margin
+    const xLe = parseFloat(sXle.value);
+    const xf = parseFloat(cgXFrame.value) || 0;
+    const xp = parseFloat(cgXProp.value) || 0;
+    const xe = parseFloat(cgXEnergy.value) || 0;
+    const xpay = parseFloat(cgXPay.value) || 0;
+    const wPayAv = wAv + wPay;
+    const totalCgMass = Math.max(0.01, wFrame + wProp + wEnergy + wPayAv);
+    const xCg = (wFrame * xf + wProp * xp + wEnergy * xe + wPayAv * xpay) / totalCgMass;
+    const xMacLe = xLe + xMacLeOffset;
+    const pctMac = ((xCg - xMacLe) / mac) * 100;
+    const xAcWing = xMacLe + 0.25 * mac;
+    const xNp = xAcWing + 0.65 * vh * mac;
+    const smPct = ((xNp - xCg) / mac) * 100;
+
+    // 5. Core Aerodynamic Performance
     const wingLoadingKg = mass / wingArea;
-    const wingLoadingN = weight / wingArea;
-
-    // 海平面失速速度
     const vStallSl = Math.sqrt((2 * weight) / (1.225 * wingArea * clMax));
-
-    // 升阻比極值與最佳滑翔速度
-    const k = 1.0 / (Math.PI * ar * e);
+    const vStallEnv = Math.sqrt((2 * weight) / (rho * wingArea * clMax));
     const ldMax = 1.0 / (2.0 * Math.sqrt(cd0 * k));
     const clBestLd = Math.sqrt(cd0 / k);
-    const vBestLd = Math.sqrt((2 * weight) / (1.225 * wingArea * clBestLd));
+    const vBestLd = Math.max(vStallEnv, Math.sqrt((2 * weight) / (rho * wingArea * clBestLd)));
+    const clMinP = Math.sqrt((3 * cd0) / k);
+    const vMinP = Math.max(vStallEnv, Math.sqrt((2 * weight) / (rho * wingArea * clMinP)));
 
-    // 爬升率估算 (海平面)
+    const tStatic = parseFloat(sEnvThrust.value);
+    const hMax = parseFloat(sEnvHmax.value);
     let maxRoc = 0, vySpeed = vStallSl;
-    for (let v = vStallSl; v <= vStallSl * 2.8; v += 0.5) {
-      const cl_v = weight / (0.5 * 1.225 * v * v * wingArea);
-      const cd_v = cd0 + k * cl_v * cl_v;
-      const drag_v = 0.5 * 1.225 * v * v * wingArea * cd_v;
-      const t_avail = thrust_model(tStatic, 0, v);
-      const roc = ((t_avail - drag_v) * v) / weight;
-      if (roc > maxRoc) {
-        maxRoc = roc;
-        vySpeed = v;
-      }
+    for (let v = vStallSl; v <= vStallSl * 3.0; v += 0.5) {
+      const clV = weight / (0.5 * 1.225 * v * v * wingArea);
+      const cdV = cd0 + k * clV * clV;
+      const dragV = 0.5 * 1.225 * v * v * wingArea * cdV;
+      const tAvail = thrust_model(tStatic, 0, v);
+      const roc = ((tAvail - dragV) * v) / weight;
+      if (roc > maxRoc) { maxRoc = roc; vySpeed = v; }
     }
 
-    // 彈射起飛計算
+    // 6. Propulsion & Pitch Speed
+    const batS = parseInt(sBatS.value);
+    const batP = parseInt(sBatP.value);
+    const batCapMah = parseFloat(sBatCap.value);
+    const batDod = parseFloat(sBatDod.value);
+    const vtolSec = parseFloat(sVtolSec.value);
+    const vNom = batS * 3.6;
+    const vLoad = batS * 3.45;
+    const propD = parseFloat(sFwPropD.value);
+    const propP = parseFloat(sFwPropP.value);
+    const fwKv = parseFloat(sFwKv.value);
+    const etaProp = parseFloat(sEtaProp.value);
+    const etaMotor = parseFloat(sEtaMotor.value);
+    const etaTotal = etaProp * etaMotor;
+    const fwAvionicsW = parseFloat(sFwAvionics.value);
+
+    const rpmFull = Math.round(fwKv * vLoad * 0.85);
+    const pitchSpeedMs = (rpmFull * propP * 0.0254) / 60;
+    const propStaticN = 4.392399e-8 * rpmFull * (Math.pow(propD, 3.5) / Math.sqrt(propP)) * pitchSpeedMs;
+    cachedOpt.propStaticN = propStaticN;
+
+    // 7. Endurance & Range Evaluation Function
+    const bsfc = parseFloat(sBsfc.value);
+    const fuelRes = parseFloat(sFuelRes.value);
+
+    const calcPointPerf = (vMs, windMs) => {
+      const vSafe = Math.max(vStallEnv * 0.95, vMs);
+      const clV = weight / (0.5 * rho * vSafe * vSafe * wingArea);
+      const cdV = cd0 + k * clV * clV;
+      const dragN = 0.5 * rho * vSafe * vSafe * wingArea * cdV;
+      const ldV = clV / cdV;
+      const pAero = dragN * vSafe;
+      const pElec = pAero / etaTotal;
+      const pTotal = pElec + fwAvionicsW;
+
+      let timeHr = 0;
+      if (energyMode === 'electric') {
+        const totalWh = vNom * (batCapMah / 1000);
+        // VTOL hover deduction assuming ~9 g/W typical multirotor hover efficiency
+        const vtolHoverW = (mass * 1000) / 8.8 + fwAvionicsW;
+        const vtolWh = vtolHoverW * (vtolSec / 3600);
+        const usableWh = Math.max(0, totalWh * (batDod / 100) - vtolWh);
+        timeHr = usableWh / Math.max(1, pTotal);
+      } else {
+        const usableFuelKg = wFuel * (1 - fuelRes / 100);
+        const wStart = Math.max(usableFuelKg + 1, mass);
+        const wEnd = Math.max(1, wStart - usableFuelKg);
+        const avgFactor = Math.log(wStart / wEnd) * (wStart / Math.max(0.01, wStart - wEnd));
+        const avgShaftKw = (pAero / etaProp) / 1000 / Math.max(1, avgFactor) + (fwAvionicsW / 0.7 / 1000);
+        const fuelKgPerHr = (avgShaftKw * bsfc) / 1000;
+        timeHr = usableFuelKg / Math.max(0.01, fuelKgPerHr);
+      }
+
+      const vGroundMs = Math.max(0, vSafe + windMs);
+      const airRangeKm = (vSafe * 3.6) * timeHr;
+      const gndRangeKm = (vGroundMs * 3.6) * timeHr;
+      return { dragN, ldV, pAero, pTotal, timeMin: timeHr * 60, airRangeKm, gndRangeKm, vGroundMs, clV };
+    };
+
+    const cruiseV = parseFloat(sCruiseV.value);
+    const windV = parseFloat(sWindV.value);
+    const cr = calcPointPerf(cruiseV, windV);
+
+    // Search optimal endurance, air range, and headwind range speeds
+    let maxTimeMin = 0, vOptTime = vMinP;
+    let maxRangeKm = 0, vOptRange = vBestLd;
+    for (let v = vStallEnv; v <= vStallEnv * 3.0; v += 0.3) {
+      const r = calcPointPerf(v, windV);
+      if (r.timeMin > maxTimeMin) { maxTimeMin = r.timeMin; vOptTime = v; }
+      if (r.gndRangeKm > maxRangeKm) { maxRangeKm = r.gndRangeKm; vOptRange = v; }
+    }
+    cachedOpt.vMinP = vOptTime;
+    cachedOpt.vBestLd = vBestLd;
+    cachedOpt.vWindOpt = vOptRange;
+
+    const advJ = cruiseV / ((rpmFull * 0.75 / 60) * (propD * 0.0254));
+    const cruiseAmp = cr.pTotal / vNom;
+    const cRate = cruiseAmp / Math.max(0.1, batCapMah / 1000);
+    const whPerKm = cr.pTotal / Math.max(0.1, cr.vGroundMs * 3.6);
+
+    // 8. Catapult Launch
     const catV0 = parseFloat(sCatV0.value);
     const catAngle = parseFloat(sCatAngle.value);
     const catThrust = parseFloat(sCatThrust.value);
@@ -795,31 +2027,76 @@
     const v0y = catV0 * Math.sin(angleRad);
     const catTargetSpeed = safeFactor * vStallSl;
     const catAx = catThrust / mass;
-
-    let catTime = 0, catDistX = 0, catDistY = 0, catHmin = 0;
+    let catTime = 0, catHmin = 0;
     if (catAx > 0 && catTargetSpeed > v0x) {
       catTime = (catTargetSpeed - v0x) / catAx;
-      catDistX = v0x * catTime + 0.5 * catAx * catTime * catTime;
       const l0 = 0.5 * rho * catV0 * catV0 * wingArea * cl;
       const l1 = 0.5 * rho * catTargetSpeed * catTargetSpeed * wingArea * cl;
-      const lAvg = (l0 + l1) / 2;
-      const netAy = (lAvg - weight) / mass;
-      catDistY = v0y * catTime + 0.5 * netAy * catTime * catTime;
-
+      const netAy = ((l0 + l1) / 2 - weight) / mass;
+      const catDistY = v0y * catTime + 0.5 * netAy * catTime * catTime;
       if (netAy < 0) {
-        const tVertex = -v0y / netAy;
-        if (tVertex > 0 && tVertex < catTime) {
-          const hVertex = v0y * tVertex + 0.5 * netAy * tVertex * tVertex;
-          catHmin = Math.min(0, catDistY, hVertex);
-        } else {
-          catHmin = Math.min(0, catDistY);
-        }
+        const tv = -v0y / netAy;
+        catHmin = (tv > 0 && tv < catTime) ? Math.min(0, catDistY, v0y * tv + 0.5 * netAy * tv * tv) : Math.min(0, catDistY);
       } else {
         catHmin = Math.min(0, catDistY);
       }
     }
 
-    // 更新 DOM 標籤
+    // 9. Runway Takeoff & Landing
+    const muRoll = parseFloat(sMuRoll.value);
+    const muBrake = parseFloat(sMuBrake.value);
+    const obsH = parseFloat(sObsH.value);
+    const vLof = safeFactor * vStallSl;
+    const vAvgTo = 0.7 * vLof;
+    const lTo = 0.5 * rho * vAvgTo * vAvgTo * wingArea * Math.min(clMax * 0.75, cl);
+    const cdTo = cd0 + k * Math.pow(Math.min(clMax * 0.75, cl), 2);
+    const dTo = 0.5 * rho * vAvgTo * vAvgTo * wingArea * cdTo;
+    const aTo = (tStatic - dTo - muRoll * Math.max(0, weight - lTo)) / mass;
+    const sgTo = aTo > 0.2 ? (vLof * vLof) / (2 * aTo) : 9999;
+    const tTo = aTo > 0.2 ? vLof / aTo : 99;
+    const sinGamma = Math.max(0.03, (tStatic - dTo) / weight);
+    const sClimb = obsH / Math.tan(Math.asin(Math.min(0.6, sinGamma)));
+    const sToTotal = sgTo + sClimb;
+
+    const vApp = 1.3 * vStallSl;
+    const sLdgAir = obsH / Math.tan((3 * Math.PI) / 180);
+    const sLdgGround = (vLof * vLof) / (2 * g * muBrake);
+    const sLdgTotal = sLdgAir + sLdgGround;
+
+    // --- Update All DOM Labels & Cards ---
+    document.getElementById('top-badge').textContent = `質量: ${mass.toFixed(1)}kg ｜ 翼面積: ${wingArea.toFixed(2)}m² ｜ 翼載: ${wingLoadingKg.toFixed(1)} kg/m² ｜ 續航: ${cr.timeMin.toFixed(0)}m`;
+
+    document.getElementById('val-weight').textContent = `${weight.toFixed(1)} N`;
+    document.getElementById('sub-mass').textContent = `質量: ${mass.toFixed(1)} kg (W = M × g)`;
+    document.getElementById('val-wingloading').textContent = `${wingLoadingKg.toFixed(1)} kg/m²`;
+    document.getElementById('sub-wingloading').textContent = `展長 ${wingSpan.toFixed(2)}m ｜ MAC ${mac.toFixed(2)}m`;
+    document.getElementById('val-vstall').textContent = `${(vStallSl * 3.6).toFixed(1)} km/h`;
+    document.getElementById('sub-vstall').textContent = `L/D_max: ${ldMax.toFixed(1)} (@ ${(vBestLd*3.6).toFixed(1)} km/h)`;
+
+    const valEnd = document.getElementById('val-endurance');
+    valEnd.textContent = `${cr.timeMin.toFixed(1)} min`;
+    valEnd.style.color = cr.timeMin >= 45 ? 'var(--success)' : (cr.timeMin >= 20 ? 'var(--warning)' : 'var(--danger)');
+    document.getElementById('sub-endurance').textContent = `巡航功耗: ${cr.pTotal.toFixed(0)} W (@ ${(cruiseV*3.6).toFixed(1)} km/h)`;
+
+    document.getElementById('val-range').textContent = `${cr.gndRangeKm.toFixed(1)} km`;
+    document.getElementById('sub-range').textContent = `理論極限航程: ${maxRangeKm.toFixed(1)} km`;
+
+    document.getElementById('val-roc').textContent = `${maxRoc.toFixed(2)} m/s`;
+    const subCat = document.getElementById('sub-catapult-status');
+    const badgeCat = document.getElementById('catapult-badge');
+    if (catHmin < -0.05) {
+      subCat.textContent = `⚠️ 彈射掉高 ${Math.abs(catHmin).toFixed(2)}m`;
+      subCat.style.color = 'var(--danger)';
+      badgeCat.textContent = `⚠️ 存在下陷掉高 ${Math.abs(catHmin).toFixed(2)}m`;
+      badgeCat.style.color = 'var(--danger)';
+    } else {
+      subCat.textContent = `Vy: ${(vySpeed*3.6).toFixed(1)} km/h ｜ 彈射安全`;
+      subCat.style.color = 'var(--success)';
+      badgeCat.textContent = `✅ 安全起飛加速完畢`;
+      badgeCat.style.color = 'var(--success)';
+    }
+
+    // Tab 1 Labels
     document.getElementById('lbl-mass').textContent = `${mass.toFixed(1)} kg`;
     document.getElementById('lbl-cl').textContent = `${cl.toFixed(2)}`;
     document.getElementById('lbl-rho').textContent = `${rho.toFixed(3)} kg/m³`;
@@ -827,74 +2104,415 @@
     document.getElementById('lbl-wing-area').textContent = `${wingArea.toFixed(2)} m²`;
     document.getElementById('lbl-safe-factor').textContent = `${safeFactor.toFixed(2)} × V_stall`;
 
-    document.getElementById('lbl-cat-v0').textContent = `${catV0.toFixed(1)} m/s (${(catV0*3.6).toFixed(1)} km/h)`;
-    document.getElementById('lbl-cat-angle').textContent = `${catAngle.toFixed(1)} °`;
-    document.getElementById('lbl-cat-thrust').textContent = `${catThrust.toFixed(1)} N (約 ${(catThrust/g).toFixed(1)} kgf)`;
+    document.getElementById('lbl-geo-ar').textContent = `${ar.toFixed(1)}`;
+    document.getElementById('lbl-taper').textContent = `${taper.toFixed(2)}`;
+    document.getElementById('lbl-sweep').textContent = `${sweepDeg.toFixed(1)} °`;
+    document.getElementById('lbl-sh-ratio').textContent = `${(shRatio*100).toFixed(0)} % (${shArea.toFixed(2)} m²)`;
+    document.getElementById('lbl-sv-ratio').textContent = `${(svRatio*100).toFixed(0)} % (${svArea.toFixed(2)} m²)`;
+    document.getElementById('lbl-tail-arm').textContent = `${tailArmMult.toFixed(1)} × MAC (${tailArm.toFixed(2)} m)`;
 
-    document.getElementById('lbl-env-ar').textContent = `${ar.toFixed(1)}`;
-    document.getElementById('lbl-env-e').textContent = `${e.toFixed(2)}`;
-    document.getElementById('lbl-env-clmax').textContent = `${clMax.toFixed(2)}`;
-    document.getElementById('lbl-env-cd0').textContent = `${cd0.toFixed(3)}`;
-    document.getElementById('lbl-env-thrust').textContent = `${tStatic.toFixed(1)} N (${(tStatic/g).toFixed(1)} kgf)`;
-    document.getElementById('lbl-env-hmax').textContent = `${hMax.toLocaleString()} m`;
+    document.getElementById('val-span').textContent = `${wingSpan.toFixed(2)} m`;
+    document.getElementById('sub-span').textContent = `單翼長: ${(wingSpan/2).toFixed(2)} m`;
+    document.getElementById('val-chords').textContent = `${cRoot.toFixed(2)} / ${cTip.toFixed(2)} m`;
+    document.getElementById('sub-mgc').textContent = `幾何平均弦: ${meanGeomChord.toFixed(2)} m`;
+    document.getElementById('val-mac').textContent = `${mac.toFixed(3)} m`;
+    document.getElementById('sub-mac-pos').textContent = `距對稱面 y = ${yMac.toFixed(2)} m`;
 
-    document.getElementById('top-badge').textContent = `質量: ${mass.toFixed(1)}kg ｜ 翼面積: ${wingArea.toFixed(2)}m² ｜ 翼載: ${wingLoadingKg.toFixed(1)} kg/m² ｜ 翼展: ${wingSpan.toFixed(2)}m`;
-
-    // 頂部核心卡片
-    document.getElementById('val-weight').textContent = `${weight.toFixed(1)} N`;
-    document.getElementById('sub-mass').textContent = `質量: ${mass.toFixed(1)} kg (W = M × g)`;
-
-    document.getElementById('val-wingloading').textContent = `${wingLoadingKg.toFixed(1)} kg/m²`;
-    document.getElementById('sub-wingloading').textContent = `${wingLoadingN.toFixed(1)} N/m² ｜ 弦長: ${meanChord.toFixed(2)}m`;
-
-    document.getElementById('val-vstall').textContent = `${(vStallSl * 3.6).toFixed(1)} km/h`;
-    document.getElementById('sub-vstall').textContent = `${vStallSl.toFixed(2)} m/s (@CL_max ${clMax.toFixed(2)})`;
-
-    document.getElementById('val-ldmax').textContent = `${ldMax.toFixed(2)}`;
-    document.getElementById('sub-ldspeed').textContent = `最佳滑翔速度: ${(vBestLd * 3.6).toFixed(1)} km/h`;
-
-    document.getElementById('val-roc').textContent = `${maxRoc.toFixed(2)} m/s`;
-    document.getElementById('sub-vy').textContent = `最佳爬升 Vy: ${(vySpeed * 3.6).toFixed(1)} km/h`;
-
-    const valHmin = document.getElementById('val-catapult-hmin');
-    const subHmin = document.getElementById('sub-catapult-status');
-    const badgeCat = document.getElementById('catapult-badge');
-    valHmin.textContent = `${catHmin.toFixed(2)} m`;
-    if (catHmin < -0.05) {
-      valHmin.style.color = 'var(--danger)';
-      subHmin.textContent = `⚠️ 掉高下陷 ${Math.abs(catHmin).toFixed(2)}m (需確認發射架高度)`;
-      subHmin.style.color = 'var(--danger)';
-      badgeCat.textContent = `⚠️ 存在下陷掉高風險`;
-      badgeCat.style.color = 'var(--danger)';
+    document.getElementById('val-vh').textContent = `${vh.toFixed(3)}`;
+    document.getElementById('val-vv').textContent = `${vv.toFixed(3)}`;
+    const cardVh = document.getElementById('card-vh');
+    const cardVv = document.getElementById('card-vv');
+    const tailBadge = document.getElementById('tail-vol-badge');
+    if (shRatio === 0) {
+      cardVh.className = 'mini-card';
+      tailBadge.textContent = 'ℹ️ 無尾翼 / 飛翼設定 (需由翼型自穩)';
+      tailBadge.style.color = 'var(--muted)';
+    } else if (vh >= 0.38 && vh <= 0.75 && vv >= 0.022 && vv <= 0.065) {
+      cardVh.className = 'mini-card highlight';
+      cardVv.className = 'mini-card highlight';
+      tailBadge.textContent = '✅ 尾翼容積比落於常規穩定區間';
+      tailBadge.style.color = 'var(--success)';
     } else {
-      valHmin.style.color = 'var(--success)';
-      subHmin.textContent = `✅ 爬升安全無下陷墜地風險`;
-      subHmin.style.color = 'var(--success)';
-      badgeCat.textContent = `✅ 安全起飛加速完畢`;
-      badgeCat.style.color = 'var(--success)';
+      cardVh.className = (vh >= 0.38 && vh <= 0.75) ? 'mini-card highlight' : 'mini-card warn';
+      cardVv.className = (vv >= 0.022 && vv <= 0.065) ? 'mini-card highlight' : 'mini-card warn';
+      tailBadge.textContent = '⚠️ 尾翼容積比偏離常規區間，請確認穩定性';
+      tailBadge.style.color = 'var(--warning)';
     }
 
-    if (currentTab === 2) drawCatapultChart();
-    if (currentTab === 3) renderActiveChart();
+    // CG Labels
+    document.getElementById('lbl-xle').textContent = `${xLe.toFixed(2)} m`;
+    document.getElementById('cg-m-frame').textContent = `${wFrame.toFixed(2)} kg`;
+    document.getElementById('cg-m-prop').textContent = `${wProp.toFixed(2)} kg`;
+    document.getElementById('cg-m-energy').textContent = `${wEnergy.toFixed(2)} kg`;
+    document.getElementById('cg-m-pay').textContent = `${wPayAv.toFixed(2)} kg`;
+    document.getElementById('val-xcg').textContent = `${xCg.toFixed(3)} m`;
+    document.getElementById('sub-xcg-mac').textContent = `位於 MAC 前緣後 ${pctMac.toFixed(1)}%`;
+    document.getElementById('val-sm').textContent = `${smPct.toFixed(1)} %`;
+    document.getElementById('sub-xnp').textContent = `中性點 X_NP: ${xNp.toFixed(3)} m`;
+
+    const cgBadge = document.getElementById('cg-status-badge');
+    const cardSm = document.getElementById('card-sm');
+    if (smPct < 5) {
+      cgBadge.textContent = '❌ 靜餘度過低 (<5%)，俯仰不穩定！建議前移電池';
+      cgBadge.style.color = 'var(--danger)';
+      cardSm.className = 'mini-card warn';
+    } else if (smPct > 24) {
+      cgBadge.textContent = '⚠️ 靜餘度過大 (>24%)，機頭過重影響拉升';
+      cgBadge.style.color = 'var(--warning)';
+      cardSm.className = 'mini-card warn';
+    } else {
+      cgBadge.textContent = `✅ 重心與靜餘度良好 (SM ${smPct.toFixed(1)}%，建議 8%~20%)`;
+      cgBadge.style.color = 'var(--success)';
+      cardSm.className = 'mini-card highlight';
+    }
+
+    // Tab 2 Drag Labels
+    document.getElementById('lbl-cd-wt').textContent = cdWt.toFixed(3);
+    document.getElementById('lbl-cd-fuse').textContent = cdFuse.toFixed(3);
+    document.getElementById('lbl-cd-pay').textContent = cdPay.toFixed(3);
+    document.getElementById('lbl-cd-gear').textContent = cdGear.toFixed(3);
+    document.getElementById('lbl-cd-vtol').textContent = cdVtol.toFixed(3);
+    document.getElementById('lbl-cd-mult').textContent = `${cdMult.toFixed(2)} ×`;
+    document.getElementById('lbl-drag-e').textContent = e.toFixed(2);
+    document.getElementById('lbl-drag-clmax').textContent = clMax.toFixed(2);
+    document.getElementById('cd0-sync-badge').textContent = `總零升力阻力 C_D0 = ${cd0.toFixed(4)} (已同步全機模型)`;
+    document.getElementById('drag-summary-text').textContent = `等效平板阻力面積 f = ${(cd0 * wingArea).toFixed(4)} m² ｜ 誘導阻力因子 k = ${k.toFixed(4)}`;
+
+    const dSumSafe = Math.max(0.001, cd0Sum);
+    document.getElementById('seg-cd-wt').style.width = `${(cdWt / dSumSafe) * 100}%`;
+    document.getElementById('seg-cd-fuse').style.width = `${(cdFuse / dSumSafe) * 100}%`;
+    document.getElementById('seg-cd-pay').style.width = `${(cdPay / dSumSafe) * 100}%`;
+    document.getElementById('seg-cd-gear').style.width = `${(cdGear / dSumSafe) * 100}%`;
+    document.getElementById('seg-cd-vtol').style.width = `${(cdVtol / dSumSafe) * 100}%`;
+    document.getElementById('leg-cd-wt').textContent = `翼面: ${cdWt.toFixed(3)} (${((cdWt/dSumSafe)*100).toFixed(0)}%)`;
+    document.getElementById('leg-cd-fuse').textContent = `機身: ${cdFuse.toFixed(3)} (${((cdFuse/dSumSafe)*100).toFixed(0)}%)`;
+    document.getElementById('leg-cd-pay').textContent = `外掛: ${cdPay.toFixed(3)}`;
+    document.getElementById('leg-cd-gear').textContent = `起落架: ${cdGear.toFixed(3)}`;
+    document.getElementById('leg-cd-vtol').textContent = `VTOL機臂: ${cdVtol.toFixed(3)}`;
+
+    // Tab 3 Weight, Prop & Endurance Labels
+    document.getElementById('lbl-w-frame').textContent = `${wFrame.toFixed(2)} kg`;
+    document.getElementById('lbl-w-prop').textContent = `${wProp.toFixed(2)} kg`;
+    document.getElementById('lbl-w-av').textContent = `${wAv.toFixed(2)} kg`;
+    document.getElementById('lbl-w-pay').textContent = `${wPay.toFixed(2)} kg`;
+    document.getElementById('lbl-bat-s').textContent = `${batS}S (${vNom.toFixed(1)} V)`;
+    document.getElementById('lbl-bat-p').textContent = `${batP}P (${batS * batP} 顆電芯)`;
+    document.getElementById('lbl-bat-cap').textContent = `${batCapMah.toLocaleString()} mAh`;
+    document.getElementById('lbl-w-bat').textContent = `${wBat.toFixed(2)} kg`;
+    document.getElementById('lbl-bat-dod').textContent = `${batDod} %`;
+
+    const vtolWhDisp = Math.round(((mass * 1000) / 8.8 + fwAvionicsW) * (vtolSec / 3600));
+    document.getElementById('lbl-vtol-sec').textContent = vtolSec === 0 ? `0 s (純固定翼)` : `${vtolSec} s (預扣 ${vtolWhDisp} Wh)`;
+
+    document.getElementById('lbl-w-fuel').textContent = `${wFuel.toFixed(1)} kg`;
+    document.getElementById('lbl-bsfc').textContent = `${bsfc} g/kWh`;
+    document.getElementById('lbl-fuel-res').textContent = `${fuelRes} %`;
+
+    const totSafe = Math.max(0.01, totalComponentsKg);
+    document.getElementById('wb-fw-summary').textContent = `配重總和: ${totalComponentsKg.toFixed(2)} kg (${energyMode === 'electric' ? '純電' : '油動'})`;
+    document.getElementById('seg-fw-frame').style.width = `${(wFrame/totSafe)*100}%`;
+    document.getElementById('seg-fw-energy').style.width = `${(wEnergy/totSafe)*100}%`;
+    document.getElementById('seg-fw-pay').style.width = `${(wPay/totSafe)*100}%`;
+    document.getElementById('seg-fw-prop').style.width = `${(wProp/totSafe)*100}%`;
+    document.getElementById('seg-fw-av').style.width = `${(wAv/totSafe)*100}%`;
+    document.getElementById('leg-fw-frame').textContent = `結構 ${wFrame.toFixed(1)}kg (${((wFrame/totSafe)*100).toFixed(0)}%)`;
+    document.getElementById('leg-fw-energy').textContent = `${energyMode==='electric'?'電池':'燃油'} ${wEnergy.toFixed(1)}kg (${((wEnergy/totSafe)*100).toFixed(0)}%)`;
+    document.getElementById('leg-fw-pay').textContent = `酬載 ${wPay.toFixed(1)}kg`;
+    document.getElementById('leg-fw-prop').textContent = `動力 ${wProp.toFixed(1)}kg`;
+    document.getElementById('leg-fw-av').textContent = `航電 ${wAv.toFixed(1)}kg`;
+
+    document.getElementById('lbl-fw-prop').textContent = `${propD}" × ${propP}"`;
+    document.getElementById('lbl-fw-kv').textContent = `${fwKv} KV`;
+    document.getElementById('lbl-eta-total').textContent = `${(etaTotal*100).toFixed(1)} % (${etaProp.toFixed(2)} × ${etaMotor.toFixed(2)})`;
+    document.getElementById('val-pitch-speed').textContent = `${(pitchSpeedMs*3.6).toFixed(1)} km/h`;
+    document.getElementById('sub-pitch-rpm').textContent = `滿載: ${rpmFull.toLocaleString()} RPM (${pitchSpeedMs.toFixed(1)} m/s)`;
+    document.getElementById('val-prop-static').textContent = `${propStaticN.toFixed(1)} N (${(propStaticN/g).toFixed(1)} kgf)`;
+    document.getElementById('sub-prop-dyn').textContent = `對巡航推重比: ${(propStaticN/weight).toFixed(2)}`;
+    document.getElementById('val-adv-j').textContent = advJ.toFixed(2);
+    document.getElementById('val-fw-av-w').textContent = `${fwAvionicsW} W`;
+
+    const matchBanner = document.getElementById('prop-match-banner');
+    const pitchRatio = pitchSpeedMs / Math.max(1, cruiseV);
+    if (pitchRatio < 1.15) {
+      matchBanner.className = 'status-banner danger';
+      matchBanner.innerHTML = `<span>❌ Pitch Speed (${(pitchSpeedMs*3.6).toFixed(1)} km/h) 過低！僅為巡航速度的 ${pitchRatio.toFixed(2)}×，平飛推力將急劇衰減，請加大螺距、KV 或串聯數 S。</span>`;
+    } else if (pitchRatio < 1.40) {
+      matchBanner.className = 'status-banner warn';
+      matchBanner.innerHTML = `<span>⚠️ Pitch Speed 餘裕偏緊 (${pitchRatio.toFixed(2)}× 巡航速度)，高速抗風爬升能力有限，建議調高至 1.5× 以上。</span>`;
+    } else {
+      matchBanner.className = 'status-banner ok';
+      matchBanner.innerHTML = `<span>✅ Pitch Speed 充裕（為巡航速度的 ${pitchRatio.toFixed(2)}×），進距比 J = ${advJ.toFixed(2)}，動力匹配良好。</span>`;
+    }
+
+    document.getElementById('lbl-cruise-v').textContent = `${cruiseV.toFixed(1)} m/s (${(cruiseV*3.6).toFixed(1)} km/h)`;
+    document.getElementById('lbl-wind-v').textContent = windV === 0 ? `0.0 m/s (無風)` : `${windV > 0 ? '+' : ''}${windV.toFixed(1)} m/s (${windV > 0 ? '順風' : '逆風'})`;
+    document.getElementById('val-cr-ld').textContent = `${cr.ldV.toFixed(1)}`;
+    document.getElementById('sub-cr-thrust').textContent = `需推力: ${cr.dragN.toFixed(1)} N (${(cr.dragN/g).toFixed(2)} kgf)`;
+    document.getElementById('val-cr-power').textContent = `${cr.pTotal.toFixed(0)} W`;
+    document.getElementById('sub-cr-amp').textContent = energyMode === 'electric' ? `電流: ${cruiseAmp.toFixed(1)} A (${cRate.toFixed(2)} C)` : `氣動軸功: ${(cr.pAero/etaProp).toFixed(0)} W`;
+    document.getElementById('val-cr-time').textContent = `${cr.timeMin.toFixed(1)} min`;
+    document.getElementById('sub-cr-maxtime').textContent = `最長航時: ${maxTimeMin.toFixed(1)}m (@ ${(vOptTime*3.6).toFixed(1)} km/h)`;
+    document.getElementById('val-cr-range').textContent = `${cr.gndRangeKm.toFixed(1)} km`;
+    document.getElementById('sub-cr-airrange').textContent = `空中里程: ${cr.airRangeKm.toFixed(1)} km`;
+    document.getElementById('val-cr-whkm').textContent = `${whPerKm.toFixed(1)} Wh/km`;
+    document.getElementById('sub-cr-vopt').textContent = `風速最佳巡航: ${(vOptRange*3.6).toFixed(1)} km/h`;
+
+    // Tab 4 Labels
+    document.getElementById('lbl-cat-v0').textContent = `${catV0.toFixed(1)} m/s (${(catV0*3.6).toFixed(1)} km/h)`;
+    document.getElementById('lbl-cat-angle').textContent = `${catAngle.toFixed(1)} °`;
+    document.getElementById('lbl-cat-thrust').textContent = `${catThrust.toFixed(1)} N (${(catThrust/g).toFixed(1)} kgf)`;
+    document.getElementById('lbl-mu-roll').textContent = `${muRoll.toFixed(2)}`;
+    document.getElementById('lbl-mu-brake').textContent = `${muBrake.toFixed(2)}`;
+    document.getElementById('lbl-obs-h').textContent = `${obsH} m`;
+    document.getElementById('val-to-ground').textContent = sgTo < 9000 ? `${sgTo.toFixed(1)} m` : '推力不足';
+    document.getElementById('sub-to-time').textContent = `離地時間: ${tTo.toFixed(1)} s (@ ${(vLof*3.6).toFixed(1)} km/h)`;
+    document.getElementById('val-to-total').textContent = sgTo < 9000 ? `${sToTotal.toFixed(1)} m` : '無法起飛';
+    document.getElementById('sub-to-climb').textContent = `越障爬升段: ${sClimb.toFixed(1)} m`;
+    document.getElementById('val-ldg-air').textContent = `${sLdgAir.toFixed(1)} m`;
+    document.getElementById('sub-ldg-vapp').textContent = `進場速度: ${(vApp*3.6).toFixed(1)} km/h`;
+    document.getElementById('val-ldg-ground').textContent = `${sLdgGround.toFixed(1)} m`;
+    document.getElementById('sub-ldg-total').textContent = `著陸總需跑道: ${sLdgTotal.toFixed(1)} m`;
+
+    // Tab 5 Labels
+    document.getElementById('lbl-env-thrust').textContent = `${tStatic.toFixed(1)} N (${(tStatic/g).toFixed(1)} kgf)`;
+    document.getElementById('lbl-env-hmax').textContent = `${hMax.toLocaleString()} m`;
+    document.getElementById('lbl-env-gmax').textContent = `${parseFloat(sEnvGmax.value).toFixed(1)} G`;
+
+    redrawTabCanvases({ wingSpan, cRoot, cTip, mac, xLe, xMacLeOffset, xCg, xNp, sweepDeg, cd0, k, vStallEnv, vBestLd, calcPointPerf, cruiseV, windV });
   }
 
-  // --- 彈射起飛軌跡 Canvas 繪製 ---
-  function drawCatapultChart() {
-    const canvas = document.getElementById('catapultChart');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
+  function redrawTabCanvases(ctxData) {
+    if (!ctxData) { update(); return; }
+    if (currentTab === 1) drawPlanformChart(ctxData);
+    else if (currentTab === 2) drawDragChart(ctxData);
+    else if (currentTab === 3) drawEnduranceChart(ctxData);
+    else if (currentTab === 4) drawCatapultChart();
+    else if (currentTab === 5) renderActiveChart();
+  }
+
+  // --- Canvas Helper ---
+  function prepCanvas(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const dpr = window.devicePixelRatio || 1;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
+    const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    return { ctx, w: rect.width, h: rect.height };
+  }
 
-    const w = rect.width, h = rect.height;
-    const pad = { top: 25, right: 35, bottom: 40, left: 55 };
+  // --- Tab 1: Planform + CG Diagram ---
+  function drawPlanformChart(d) {
+    const c = prepCanvas('planformChart');
+    if (!c) return;
+    const { ctx, w, h } = c;
+    const totalLen = Math.max(d.xNp + 0.5, d.xLe + d.cRoot + 0.6, d.xCg + 0.4, 1.4);
+    const scaleX = (w - 60) / totalLen;
+    const scaleY = (h - 50) / Math.max(d.wingSpan, 1.0);
+    const ox = 30;
+    const cy = h / 2;
+
+    // Centerline (fuselage axis)
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(ox, cy); ctx.lineTo(w - 20, cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Wing polygons (top half & bottom half)
+    const xRootLe = ox + d.xLe * scaleX;
+    const xRootTe = xRootLe + d.cRoot * scaleX;
+    const tipSweepX = (d.wingSpan / 2) * Math.tan((d.sweepDeg * Math.PI) / 180) * scaleX;
+    const xTipLe = xRootLe + tipSweepX;
+    const xTipTe = xTipLe + d.cTip * scaleX;
+    const halfSpanPx = Math.min((h - 36) / 2, (d.wingSpan / 2) * scaleY);
+
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.14)';
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xRootLe, cy);
+    ctx.lineTo(xTipLe, cy - halfSpanPx);
+    ctx.lineTo(xTipTe, cy - halfSpanPx);
+    ctx.lineTo(xRootTe, cy);
+    ctx.lineTo(xTipTe, cy + halfSpanPx);
+    ctx.lineTo(xTipLe, cy + halfSpanPx);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // CG Marker
+    const xCgPx = ox + d.xCg * scaleX;
+    ctx.fillStyle = '#16a34a';
+    ctx.beginPath(); ctx.arc(xCgPx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+    // NP Marker
+    const xNpPx = ox + d.xNp * scaleX;
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(xNpPx, cy - 6); ctx.lineTo(xNpPx + 6, cy); ctx.lineTo(xNpPx, cy + 6); ctx.lineTo(xNpPx - 6, cy);
+    ctx.closePath(); ctx.fill();
+
+    // Labels
+    ctx.font = 'bold 11px system-ui';
+    ctx.fillStyle = '#64748b'; ctx.fillText('機頭 Datum (0m)', ox, 16);
+    ctx.fillStyle = '#16a34a'; ctx.fillText(`CG (${d.xCg.toFixed(2)}m)`, Math.min(xCgPx - 25, w - 120), cy - 12);
+    ctx.fillStyle = '#dc2626'; ctx.fillText(`NP (${d.xNp.toFixed(2)}m)`, Math.min(xNpPx + 8, w - 90), cy + 18);
+  }
+
+  // --- Tab 2: Drag Breakdown Curve ---
+  function drawDragChart(d) {
+    const c = prepCanvas('dragChart');
+    if (!c) return;
+    const { ctx, w, h } = c;
+    const pad = { top: 24, right: 48, bottom: 38, left: 56 };
     const plotW = w - pad.left - pad.right;
     const plotH = h - pad.top - pad.bottom;
 
-    ctx.clearRect(0, 0, w, h);
+    const mass = parseFloat(sMass.value);
+    const weight = mass * g;
+    const rho = parseFloat(sRho.value);
+    const wingArea = parseFloat(sWingArea.value);
+
+    const vMin = Math.max(6, d.vStallEnv * 0.9);
+    const vMax = Math.max(vMin + 15, d.vBestLd * 2.2);
+    const pts = [];
+    let maxD = 10;
+    for (let v = vMin; v <= vMax; v += (vMax - vMin) / 60) {
+      const q = 0.5 * rho * v * v * wingArea;
+      const d0 = q * d.cd0;
+      const clV = weight / q;
+      const di = q * d.k * clV * clV;
+      const dtot = d0 + di;
+      pts.push({ v, d0, di, dtot });
+      if (dtot > maxD) maxD = dtot;
+    }
+    maxD = Math.min(maxD, weight * 0.7) * 1.1;
+
+    const xPos = (v) => pad.left + ((v - vMin) / (vMax - vMin)) * plotW;
+    const yPos = (drag) => pad.top + plotH - (Math.min(drag, maxD) / maxD) * plotH;
+
+    // Grid
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '12px system-ui';
+    for (let i = 0; i <= 5; i++) {
+      const dVal = (maxD / 5) * i;
+      const y = yPos(dVal);
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+      ctx.fillText(`${dVal.toFixed(0)}N`, 10, y + 4);
+    }
+    for (let i = 0; i <= 6; i++) {
+      const vVal = vMin + ((vMax - vMin) / 6) * i;
+      const x = xPos(vVal);
+      ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
+      ctx.fillText(`${(vVal*3.6).toFixed(0)} km/h`, x - 20, h - 14);
+    }
+
+    const plotLine = (key, color, width, dash) => {
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const xp = xPos(p.v), yp = yPos(p[key]);
+        if (idx === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
+      });
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    plotLine('d0', '#0284c7', 2.2, [5, 4]);
+    plotLine('di', '#7c3aed', 2.2, [5, 4]);
+    plotLine('dtot', '#0f172a', 3.0, null);
+
+    // Best L/D intersection point
+    const qBest = 0.5 * rho * d.vBestLd * d.vBestLd * wingArea;
+    const dBest = 2 * qBest * d.cd0;
+    const bx = xPos(d.vBestLd), by = yPos(dBest);
+    ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui';
+    ctx.fillText(`最小阻力點: ${(d.vBestLd*3.6).toFixed(1)} km/h (${dBest.toFixed(1)}N)`, Math.min(bx + 10, w - 230), Math.max(pad.top + 16, by - 10));
+  }
+
+  // --- Tab 3: Endurance & Range Curve ---
+  function drawEnduranceChart(d) {
+    const c = prepCanvas('enduranceChart');
+    if (!c) return;
+    const { ctx, w, h } = c;
+    const pad = { top: 24, right: 56, bottom: 38, left: 56 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
+
+    const vMin = d.vStallEnv;
+    const vMax = Math.max(vMin + 12, d.vBestLd * 2.4);
+    const pts = [];
+    let maxMin = 10, maxKm = 10;
+    for (let v = vMin; v <= vMax; v += (vMax - vMin) / 60) {
+      const r = d.calcPointPerf(v, d.windV);
+      pts.push({ v, timeMin: r.timeMin, rangeKm: r.gndRangeKm });
+      if (r.timeMin > maxMin) maxMin = r.timeMin;
+      if (r.gndRangeKm > maxKm) maxKm = r.gndRangeKm;
+    }
+    maxMin *= 1.15;
+    maxKm *= 1.15;
+
+    const xPos = (v) => pad.left + ((v - vMin) / (vMax - vMin)) * plotW;
+    const yTime = (m) => pad.top + plotH - (m / maxMin) * plotH;
+    const yRange = (km) => pad.top + plotH - (km / maxKm) * plotH;
+
+    // Grid
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.font = '11px system-ui';
+    for (let i = 0; i <= 5; i++) {
+      const tVal = (maxMin / 5) * i;
+      const rVal = (maxKm / 5) * i;
+      const y = yTime(tVal);
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+      ctx.fillStyle = '#16a34a'; ctx.fillText(`${tVal.toFixed(0)}m`, 10, y + 4);
+      ctx.fillStyle = '#0284c7'; ctx.fillText(`${rVal.toFixed(0)}km`, w - pad.right + 6, y + 4);
+    }
+    for (let i = 0; i <= 6; i++) {
+      const vVal = vMin + ((vMax - vMin) / 6) * i;
+      const x = xPos(vVal);
+      ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
+      ctx.fillStyle = '#64748b'; ctx.fillText(`${(vVal*3.6).toFixed(0)} km/h`, x - 20, h - 14);
+    }
+
+    // Time line (green)
+    ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    pts.forEach((p, idx) => { const x = xPos(p.v), y = yTime(p.timeMin); if (idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke();
+
+    // Range line (blue)
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    pts.forEach((p, idx) => { const x = xPos(p.v), y = yRange(p.rangeKm); if (idx===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke();
+
+    // Current cruise point
+    const cr = d.calcPointPerf(d.cruiseV, d.windV);
+    const cx = xPos(Math.min(vMax, Math.max(vMin, d.cruiseV)));
+    const cyT = yTime(cr.timeMin);
+    const cyR = yRange(cr.gndRangeKm);
+
+    ctx.save();
+    ctx.strokeStyle = '#dc2626'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, h - pad.bottom); ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(cx, cyT, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cyR, 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // --- Tab 4: Catapult 2D Trajectory ---
+  function drawCatapultChart() {
+    const c = prepCanvas('catapultChart');
+    if (!c) return;
+    const { ctx, w, h } = c;
+    const pad = { top: 25, right: 35, bottom: 40, left: 55 };
+    const plotW = w - pad.left - pad.right;
+    const plotH = h - pad.top - pad.bottom;
 
     const mass = parseFloat(sMass.value);
     const weight = mass * g;
@@ -916,9 +2534,8 @@
     const ax = catThrust / mass;
 
     if (ax <= 0 || targetSpeed <= v0x) {
-      ctx.fillStyle = '#64748b';
-      ctx.font = '14px system-ui';
-      ctx.fillText('初速已達或超過目標起飛速度，或推力不足以加速。', w / 3, h / 2);
+      ctx.fillStyle = '#64748b'; ctx.font = '14px system-ui';
+      ctx.fillText('出架初速已達目標起飛速度，無需再額外加速。', pad.left + 20, h / 2);
       return;
     }
 
@@ -926,17 +2543,15 @@
     const dt = tTotal / 100;
     const pts = [];
     let curX = 0, curY = 0, curVx = v0x, curVy = v0y;
-
     let minY = 0, maxY = 1;
+
     for (let t = 0; t <= tTotal; t += dt) {
       const vInst = Math.sqrt(curVx * curVx + curVy * curVy);
       const lInst = 0.5 * rho * vInst * vInst * wingArea * cl;
       const netAy = (lInst - weight) / mass;
-
-      pts.push({ x: curX, y: curY, t: t, v: vInst });
+      pts.push({ x: curX, y: curY, v: vInst });
       minY = Math.min(minY, curY);
       maxY = Math.max(maxY, curY);
-
       curX += curVx * dt + 0.5 * ax * dt * dt;
       curY += curVy * dt + 0.5 * netAy * dt * dt;
       curVx += ax * dt;
@@ -950,62 +2565,51 @@
     const xPos = (x) => pad.left + (x / maxX) * plotW;
     const yPos = (y) => pad.top + plotH - ((y - minY) / (maxY - minY)) * plotH;
 
-    // 網格與地面
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 1;
-    ctx.fillStyle = '#64748b';
-    ctx.font = '12px system-ui';
+    // Grid
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui';
+    for (let i = 0; i <= 5; i++) {
+      const xVal = (maxX / 5) * i;
+      const xp = xPos(xVal);
+      ctx.beginPath(); ctx.moveTo(xp, pad.top); ctx.lineTo(xp, h - pad.bottom); ctx.stroke();
+      ctx.fillText(`${xVal.toFixed(0)}m`, xp - 10, h - 14);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const yVal = minY + ((maxY - minY) / 4) * i;
+      const yp = yPos(yVal);
+      ctx.beginPath(); ctx.moveTo(pad.left, yp); ctx.lineTo(w - pad.right, yp); ctx.stroke();
+      ctx.fillText(`${yVal.toFixed(1)}m`, 10, yp + 4);
+    }
 
-    // 地面基準線 y = 0
     const yZero = yPos(0);
     ctx.save();
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
     ctx.beginPath(); ctx.moveTo(pad.left, yZero); ctx.lineTo(w - pad.right, yZero); ctx.stroke();
-    ctx.fillStyle = '#475569';
-    ctx.fillText('起飛發射基準面 (Ground 0m)', pad.left + 10, yZero - 6);
+    ctx.fillStyle = '#475569'; ctx.fillText('離架基準面 (0m)', pad.left + 8, yZero - 6);
     ctx.restore();
 
-    // 繪製軌跡曲線
-    ctx.save();
-    ctx.strokeStyle = '#0284c7';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
     ctx.beginPath();
     pts.forEach((pt, i) => {
       const xp = xPos(pt.x), yp = yPos(pt.y);
       if (i === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
     });
     ctx.stroke();
-    ctx.restore();
 
-    // 標註起飛完成點
     const endPt = pts[pts.length - 1];
-    const endX = xPos(endPt.x), endY = yPos(endPt.y);
-    ctx.fillStyle = '#16a34a';
-    ctx.beginPath(); ctx.arc(endX, endY, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 12px system-ui';
-    ctx.fillText(`起飛速度點: ${(endPt.v*3.6).toFixed(1)} km/h (離架距 ${endPt.x.toFixed(1)}m / 高度 ${endPt.y.toFixed(2)}m)`, Math.min(endX - 120, w - 280), endY - 12);
+    const ex = xPos(endPt.x), ey = yPos(endPt.y);
+    ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui';
+    ctx.fillText(`達起飛速度 ${(endPt.v*3.6).toFixed(1)} km/h (距離 ${endPt.x.toFixed(1)}m / 高度 ${endPt.y.toFixed(2)}m)`, Math.max(pad.left + 10, Math.min(ex - 200, w - 310)), Math.max(pad.top + 16, ey - 12));
   }
 
-  // --- 飛行包絡線 6 大圖表繪製 ---
+  // --- Tab 5: All 6 Performance Charts ---
   function renderActiveChart() {
-    const canvas = document.getElementById('envelopeChart');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
-
-    const w = rect.width, h = rect.height;
-    const pad = { top: 25, right: 35, bottom: 40, left: 55 };
+    const c = prepCanvas('envelopeChart');
+    if (!c) return;
+    const { ctx, w, h } = c;
+    const pad = { top: 25, right: 48, bottom: 40, left: 56 };
     const plotW = w - pad.left - pad.right;
     const plotH = h - pad.top - pad.bottom;
-
-    ctx.clearRect(0, 0, w, h);
 
     const mass = parseFloat(sMass.value);
     const weight = mass * g;
@@ -1013,279 +2617,377 @@
     const ar = parseFloat(sEnvAr.value);
     const e = parseFloat(sEnvE.value);
     const clMax = parseFloat(sEnvClMax.value);
-    const cd0 = parseFloat(sEnvCd0.value);
+    const cd0 = Math.max(0.010, (parseFloat(sCdWt.value)+parseFloat(sCdFuse.value)+parseFloat(sCdPay.value)+parseFloat(sCdGear.value)+parseFloat(sCdVtol.value)) * parseFloat(sCdMult.value));
     const tStatic = parseFloat(sEnvThrust.value);
     const hMax = parseFloat(sEnvHmax.value);
+    const gMaxStruct = parseFloat(sEnvGmax.value);
     const k = 1.0 / (Math.PI * ar * e);
 
     const chartId = document.getElementById('sel-chart').value;
     const legendWrap = document.getElementById('chart-legend-wrap');
 
-    // 依選定圖表繪製
-    if (chartId === "1") {
-      // 1. 飛行包絡線 (V-h Diagram)
+    if (chartId === '1') {
+      // 1. Flight Envelope (V-h)
       legendWrap.innerHTML = `
-        <span><i style="display:inline-block;width:10px;height:10px;background:#0284c7;border-radius:50%;"></i> 失速線 V_stall</span>
-        <span><i style="display:inline-block;width:10px;height:10px;background:#dc2626;border-radius:50%;"></i> 平飛極速 V_max</span>
-        <span><i style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:50%;"></i> 安全飛行包絡線</span>
-        <span><i style="display:inline-block;width:10px;height:10px;background:#d97706;border-radius:50%;"></i> 俯衝極速 (-45°)</span>
+        <span><i class="dot" style="background:#0284c7"></i> 失速線 V<sub>stall</sub></span>
+        <span><i class="dot" style="background:#dc2626"></i> 平飛極速 V<sub>max</sub></span>
+        <span><i class="dot" style="background:#16a34a"></i> 安全飛行包絡</span>
+        <span><i class="dot" style="background:#d97706"></i> 俯衝極速 (-45°)</span>
       `;
-
-      const altitudes = [];
-      const nAlt = 30;
-      for (let i = 0; i <= nAlt; i++) altitudes.push((hMax / nAlt) * i);
-
-      const vStalls = [], vMaxs = [], vDives45 = [];
-      altitudes.forEach(alt => {
+      const alts = [], vStalls = [], vMaxs = [], vDives = [];
+      for (let i = 0; i <= 30; i++) {
+        const alt = (hMax / 30) * i;
+        alts.push(alt);
         const rho = rho_h(alt);
         const vs = Math.sqrt((2 * weight) / (rho * wingArea * clMax));
         vStalls.push(vs);
-
-        // 數值搜索極速
-        let vm = vs * 1.05;
-        while (vm < 200) {
-          const cl_m = weight / (0.5 * rho * vm * vm * wingArea);
-          const cd_m = cd0 + k * cl_m * cl_m;
-          const drag = 0.5 * rho * vm * vm * wingArea * cd_m;
-          const tavail = thrust_model(tStatic, alt, vm);
-          if (tavail <= drag) break;
+        let vm = vs * 1.02;
+        while (vm < 220) {
+          const clM = weight / (0.5 * rho * vm * vm * wingArea);
+          const drag = 0.5 * rho * vm * vm * wingArea * (cd0 + k * clM * clM);
+          if (thrust_model(tStatic, alt, vm) <= drag) break;
           vm += 0.8;
         }
         vMaxs.push(vm);
 
-        // 俯衝 -45 度
         let curH = alt, curV = vs;
-        const dt = 0.1, theta = -45 * Math.PI / 180;
-        while (curH > 0 && curV < 250) {
+        const dt = 0.1, theta = (45 * Math.PI) / 180;
+        let steps = 0;
+        while (curH > 0 && curV < 250 && steps < 2000) {
           const rhoD = rho_h(curH);
           const dragD = 0.5 * rhoD * curV * curV * wingArea * cd0;
-          const tD = thrust_model(tStatic, curH, curV);
-          const aD = (tD - dragD + weight * Math.sin(-theta)) / mass;
-          curV += aD * dt;
-          curH -= curV * Math.sin(-theta) * dt;
-          if (curV < 0.1) curV = 0.1;
+          const aD = (thrust_model(tStatic, curH, curV) - dragD + weight * Math.sin(theta)) / mass;
+          curV = Math.max(1, curV + aD * dt);
+          curH -= curV * Math.sin(theta) * dt;
+          steps++;
         }
-        vDives45.push(curV);
-      });
-
-      const maxSpeedKmh = Math.max(...vDives45) * 3.6 * 1.1;
-      const xPos = (vKmh) => pad.left + (vKmh / maxSpeedKmh) * plotW;
+        vDives.push(curV);
+      }
+      const maxSpeedKmh = Math.max(80, Math.max(...vDives) * 3.6 * 1.1);
+      const xPos = (vk) => pad.left + (vk / maxSpeedKmh) * plotW;
       const yPos = (alt) => pad.top + plotH - (alt / hMax) * plotH;
 
-      // 繪製網格
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '12px system-ui';
-      for (let hStep = 0; hStep <= hMax; hStep += Math.round(hMax / 5)) {
-        const y = yPos(hStep);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui';
+      for (let hs = 0; hs <= hMax; hs += Math.max(500, Math.round(hMax / 5))) {
+        const y = yPos(hs);
         ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-        ctx.fillText(`${(hStep/1000).toFixed(1)}k m`, 12, y + 4);
+        ctx.fillText(`${(hs/1000).toFixed(1)}k m`, 8, y + 4);
       }
-      for (let vStep = 0; vStep <= maxSpeedKmh; vStep += 50) {
-        const x = xPos(vStep);
+      const vStep = maxSpeedKmh > 300 ? 50 : 25;
+      for (let vs = 0; vs <= maxSpeedKmh; vs += vStep) {
+        const x = xPos(vs);
         ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
-        ctx.fillText(`${vStep}`, x - 10, h - 14);
+        ctx.fillText(`${vs}`, x - 10, h - 14);
       }
 
-      // 填充包絡線安全區域
-      ctx.save();
-      ctx.fillStyle = 'rgba(22, 163, 74, 0.15)';
-      ctx.beginPath();
-      altitudes.forEach((alt, i) => {
-        const xp = xPos(vStalls[i] * 3.6), yp = yPos(alt);
-        if (i === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
-      });
-      for (let i = altitudes.length - 1; i >= 0; i--) {
-        ctx.lineTo(xPos(vMaxs[i] * 3.6), yPos(altitudes[i]));
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      ctx.save(); ctx.fillStyle = 'rgba(22, 163, 74, 0.14)'; ctx.beginPath();
+      alts.forEach((a, i) => { const x = xPos(vStalls[i]*3.6), y = yPos(a); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+      for (let i = alts.length - 1; i >= 0; i--) ctx.lineTo(xPos(vMaxs[i]*3.6), yPos(alts[i]));
+      ctx.closePath(); ctx.fill(); ctx.restore();
 
-      // 畫失速線
-      ctx.save();
-      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      altitudes.forEach((alt, i) => {
-        const x = xPos(vStalls[i] * 3.6), y = yPos(alt);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      ctx.restore();
+      const drawCurve = (arr, col, dash) => {
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.5; if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        alts.forEach((a, i) => { const x = xPos(arr[i]*3.6), y = yPos(a); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+        ctx.stroke(); ctx.restore();
+      };
+      drawCurve(vStalls, '#0284c7', [5, 4]);
+      drawCurve(vMaxs, '#dc2626', [5, 4]);
+      drawCurve(vDives, '#d97706', null);
 
-      // 畫極速線
-      ctx.save();
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      altitudes.forEach((alt, i) => {
-        const x = xPos(vMaxs[i] * 3.6), y = yPos(alt);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      ctx.restore();
-
-      // 畫俯衝極速線
-      ctx.save();
-      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
-      ctx.beginPath();
-      altitudes.forEach((alt, i) => {
-        const x = xPos(vDives45[i] * 3.6), y = yPos(alt);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-      ctx.restore();
-
-    } else if (chartId === "2") {
-      // 2. 巡航推力需求圖
-      legendWrap.innerHTML = `<span>不同高度平飛所需推力 (N) vs. 速度 (km/h)</span>`;
-      const speeds = [];
+    } else if (chartId === '2') {
+      // 2. Cruise Speed vs Required Thrust (with Available Thrust & proper ticks!)
+      legendWrap.innerHTML = `
+        <span><i class="dot" style="background:#0284c7"></i> 0m 需推力</span>
+        <span><i class="dot" style="background:#7c3aed"></i> 2,500m 需推力</span>
+        <span><i class="dot" style="background:#d97706"></i> 5,000m 需推力</span>
+        <span><i class="dot" style="background:#16a34a"></i> 海平面可用推力</span>
+      `;
       const vMin = Math.sqrt((2 * weight) / (1.225 * wingArea * clMax));
-      for (let v = vMin; v <= vMin * 3.2; v += 1) speeds.push(v);
+      const vEnd = vMin * 3.2;
+      const speeds = [];
+      for (let v = vMin; v <= vEnd; v += (vEnd - vMin) / 60) speeds.push(v);
 
-      const xPos = (s) => pad.left + ((s - vMin) / (vMin * 2.2)) * plotW;
-      const yPos = (t) => pad.top + plotH - (t / (tStatic * 1.5)) * plotH;
+      const maxT = Math.max(tStatic * 1.25, weight * 0.35);
+      const xPos = (v) => pad.left + ((v - vMin) / (vEnd - vMin)) * plotW;
+      const yPos = (t) => pad.top + plotH - (Math.min(t, maxT) / maxT) * plotH;
 
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '12px system-ui';
-      for (let tStep = 0; tStep <= tStatic * 1.5; tStep += Math.round(tStatic / 3)) {
-        const y = yPos(tStep);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui';
+      for (let i = 0; i <= 5; i++) {
+        const tVal = (maxT / 5) * i;
+        const y = yPos(tVal);
         ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-        ctx.fillText(`${tStep}N`, 16, y + 4);
+        ctx.fillText(`${tVal.toFixed(0)}N`, 10, y + 4);
+      }
+      for (let i = 0; i <= 6; i++) {
+        const vVal = vMin + ((vEnd - vMin) / 6) * i;
+        const x = xPos(vVal);
+        ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
+        ctx.fillText(`${(vVal*3.6).toFixed(0)} km/h`, x - 20, h - 14);
       }
 
       [0, 2500, 5000].forEach((alt, idx) => {
         const color = idx === 0 ? '#0284c7' : (idx === 1 ? '#7c3aed' : '#d97706');
-        ctx.save();
-        ctx.strokeStyle = color; ctx.lineWidth = 2.2;
-        ctx.beginPath();
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.beginPath();
         speeds.forEach((v, i) => {
           const rho = rho_h(alt);
-          const cl_v = weight / (0.5 * rho * v * v * wingArea);
-          const cd_v = cd0 + k * cl_v * cl_v;
-          const reqT = 0.5 * rho * v * v * wingArea * cd_v;
+          const clV = weight / (0.5 * rho * v * v * wingArea);
+          const reqT = 0.5 * rho * v * v * wingArea * (cd0 + k * clV * clV);
           const xp = xPos(v), yp = yPos(reqT);
           if (i === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
         });
+        ctx.stroke(); ctx.restore();
+      });
+
+      // Available Thrust SL
+      ctx.save(); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2.6; ctx.setLineDash([6, 4]); ctx.beginPath();
+      speeds.forEach((v, i) => {
+        const xp = xPos(v), yp = yPos(thrust_model(tStatic, 0, v));
+        if (i === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
+      });
+      ctx.stroke(); ctx.restore();
+
+    } else if (chartId === '3') {
+      // 3. Dive Acceleration vs Speed (-30°, -45°, -60°)
+      legendWrap.innerHTML = `
+        <span><i class="dot" style="background:#0284c7"></i> 俯衝 -30°</span>
+        <span><i class="dot" style="background:#7c3aed"></i> 俯衝 -45°</span>
+        <span><i class="dot" style="background:#dc2626"></i> 俯衝 -60°</span>
+        <span><span>(加速度歸零即終端俯衝極速)</span></span>
+      `;
+      const vMin = Math.sqrt((2 * weight) / (1.225 * wingArea * clMax));
+      const vEnd = Math.max(vMin * 4.0, 95);
+      const speeds = [];
+      for (let v = vMin; v <= vEnd; v += (vEnd - vMin) / 60) speeds.push(v);
+
+      const minA = -5, maxA = 12;
+      const xPos = (v) => pad.left + ((v - vMin) / (vEnd - vMin)) * plotW;
+      const yPos = (a) => pad.top + plotH - ((Math.max(minA, Math.min(maxA, a)) - minA) / (maxA - minA)) * plotH;
+
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui';
+      for (let a = -4; a <= 12; a += 2) {
+        const y = yPos(a);
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+        ctx.fillText(`${a} m/s²`, 6, y + 4);
+      }
+      for (let i = 0; i <= 6; i++) {
+        const vVal = vMin + ((vEnd - vMin) / 6) * i;
+        const x = xPos(vVal);
+        ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
+        ctx.fillText(`${(vVal*3.6).toFixed(0)} km/h`, x - 20, h - 14);
+      }
+
+      // Zero acceleration line
+      const y0 = yPos(0);
+      ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.left, y0); ctx.lineTo(w - pad.right, y0); ctx.stroke(); ctx.restore();
+
+      [[30, '#0284c7'], [45, '#7c3aed'], [60, '#dc2626']].forEach(([deg, col]) => {
+        const rad = (deg * Math.PI) / 180;
+        ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath();
+        let termV = null, prevA = null;
+        speeds.forEach((v, i) => {
+          const q = 0.5 * 1.225 * v * v * wingArea;
+          const drag = q * cd0;
+          const acc = (thrust_model(tStatic, 0, v) - drag + weight * Math.sin(rad)) / mass;
+          const xp = xPos(v), yp = yPos(acc);
+          if (i === 0) ctx.moveTo(xp, yp); else ctx.lineTo(xp, yp);
+          if (prevA !== null && prevA > 0 && acc <= 0 && termV === null) termV = v;
+          prevA = acc;
+        });
         ctx.stroke();
+        if (termV) {
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(xPos(termV), y0, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = 'bold 11px system-ui';
+          ctx.fillText(`-${deg}°極速 ${(termV*3.6).toFixed(0)} km/h`, Math.min(xPos(termV) - 35, w - 135), y0 - 10);
+        }
         ctx.restore();
       });
 
-    } else if (chartId === "5") {
-      // 5. 爬升率曲線 (ROC)
-      legendWrap.innerHTML = `<span>海平面爬升率 (m/s) 隨飛行速度 (km/h) 變化</span>`;
-      const vStall = Math.sqrt((2 * weight) / (1.225 * wingArea * clMax));
-      const vEnd = vStall * 3.0;
+    } else if (chartId === '4') {
+      // 4. Pull-out G-force & Turn Rate vs Speed
+      legendWrap.innerHTML = `
+        <span><i class="dot" style="background:#7c3aed"></i> 最大可用過載 G 力 (左軸)</span>
+        <span><i class="dot" style="background:#0284c7"></i> 最大瞬間轉彎角速度 °/s (右軸)</span>
+        <span><i class="dot" style="background:#dc2626"></i> 結構 G 上限 (${gMaxStruct.toFixed(1)}G)</span>
+      `;
+      const vMin = Math.sqrt((2 * weight) / (1.225 * wingArea * clMax)) * 0.9;
+      const vEnd = vMin * 3.5;
+      const speeds = [], gLoads = [], turnRates = [];
+      let maxTr = 20, cornerV = null;
 
-      const speeds = [], rocs = [];
-      let maxRocVal = 0, vy = vStall;
-      for (let v = vStall; v <= vEnd; v += 0.5) {
-        const cl_v = weight / (0.5 * 1.225 * v * v * wingArea);
-        const cd_v = cd0 + k * cl_v * cl_v;
-        const drag_v = 0.5 * 1.225 * v * v * wingArea * cd_v;
-        const t_avail = thrust_model(tStatic, 0, v);
-        const roc = ((t_avail - drag_v) * v) / weight;
+      for (let v = vMin; v <= vEnd; v += (vEnd - vMin) / 60) {
+        const nAero = (0.5 * 1.225 * v * v * wingArea * clMax) / weight;
+        const nEff = Math.min(gMaxStruct, nAero);
+        const omegaDeg = nEff > 1 ? ((g * Math.sqrt(nEff * nEff - 1)) / v) * (180 / Math.PI) : 0;
         speeds.push(v);
-        rocs.push(roc);
-        if (roc > maxRocVal) { maxRocVal = roc; vy = v; }
+        gLoads.push(nEff);
+        turnRates.push(omegaDeg);
+        if (omegaDeg > maxTr) maxTr = omegaDeg;
+        if (cornerV === null && nAero >= gMaxStruct) cornerV = v;
       }
 
-      const maxY = Math.max(3, maxRocVal * 1.25);
-      const xPos = (v) => pad.left + ((v - vStall) / (vEnd - vStall)) * plotW;
-      const yPos = (roc) => pad.top + plotH - (roc / maxY) * plotH;
+      const maxGPlot = Math.max(gMaxStruct * 1.25, 5);
+      const maxTrPlot = maxTr * 1.2;
+      const xPos = (v) => pad.left + ((v - vMin) / (vEnd - vMin)) * plotW;
+      const yG = (gv) => pad.top + plotH - (gv / maxGPlot) * plotH;
+      const yTr = (tr) => pad.top + plotH - (tr / maxTrPlot) * plotH;
 
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '12px system-ui';
-      for (let r = 0; r <= maxY; r += 1) {
-        const y = yPos(r);
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.font = '11px system-ui';
+      for (let i = 0; i <= 5; i++) {
+        const gVal = (maxGPlot / 5) * i;
+        const trVal = (maxTrPlot / 5) * i;
+        const y = yG(gVal);
         ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-        ctx.fillText(`${r} m/s`, 12, y + 4);
+        ctx.fillStyle = '#7c3aed'; ctx.fillText(`${gVal.toFixed(1)}G`, 10, y + 4);
+        ctx.fillStyle = '#0284c7'; ctx.fillText(`${trVal.toFixed(0)}°/s`, w - pad.right + 6, y + 4);
       }
-      speeds.forEach((v, i) => {
-        if (i % 20 === 0) {
-          const x = xPos(v);
-          ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
-          ctx.fillText(`${(v*3.6).toFixed(0)}`, x - 10, h - 14);
-        }
-      });
+      for (let i = 0; i <= 6; i++) {
+        const vVal = vMin + ((vEnd - vMin) / 6) * i;
+        const x = xPos(vVal);
+        ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.fillText(`${(vVal*3.6).toFixed(0)} km/h`, x - 20, h - 14);
+      }
 
-      ctx.save();
-      ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3;
-      ctx.beginPath();
-      speeds.forEach((v, i) => {
-        const x = xPos(v), y = yPos(rocs[i]);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
+      // Structural G limit line
+      const yLim = yG(gMaxStruct);
+      ctx.save(); ctx.strokeStyle = '#dc2626'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pad.left, yLim); ctx.lineTo(w - pad.right, yLim); ctx.stroke(); ctx.restore();
+
+      ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.8; ctx.beginPath();
+      speeds.forEach((v, i) => { const x = xPos(v), y = yG(gLoads[i]); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
       ctx.stroke();
 
-      // 標註 Vy
-      const xVy = xPos(vy), yVy = yPos(maxRocVal);
-      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(xVy, yVy, 6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui';
-      ctx.fillText(`Vy: ${(vy*3.6).toFixed(1)} km/h (ROC: ${maxRocVal.toFixed(2)} m/s)`, Math.min(xVy + 10, w - 220), yVy - 10);
-      ctx.restore();
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.6; ctx.beginPath();
+      speeds.forEach((v, i) => { const x = xPos(v), y = yTr(turnRates[i]); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+      ctx.stroke();
 
-    } else if (chartId === "6") {
-      // 6. 升阻比 (L/D) 曲線
-      legendWrap.innerHTML = `<span>海平面平飛升阻比 L/D 隨速度變化 (最佳滑翔點)</span>`;
+      if (cornerV) {
+        const cx = xPos(cornerV);
+        ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(cx, yLim, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui';
+        ctx.fillText(`拐點速度 Corner Speed: ${(cornerV*3.6).toFixed(1)} km/h`, Math.min(cx + 8, w - 240), yLim - 10);
+      }
+
+    } else if (chartId === '5') {
+      // 5. Rate of Climb (ROC)
+      legendWrap.innerHTML = `<span>海平面爬升率 (m/s) 隨飛行速度變化</span>`;
+      const vStall = Math.sqrt((2 * weight) / (1.225 * wingArea * clMax));
+      const vEnd = vStall * 3.0;
+      const speeds = [], rocs = [];
+      let maxRocVal = 0, vy = vStall;
+      for (let v = vStall; v <= vEnd; v += (vEnd - vStall) / 60) {
+        const clV = weight / (0.5 * 1.225 * v * v * wingArea);
+        const dragV = 0.5 * 1.225 * v * v * wingArea * (cd0 + k * clV * clV);
+        const roc = ((thrust_model(tStatic, 0, v) - dragV) * v) / weight;
+        speeds.push(v); rocs.push(roc);
+        if (roc > maxRocVal) { maxRocVal = roc; vy = v; }
+      }
+      const maxY = Math.max(2, maxRocVal * 1.25);
+      const xPos = (v) => pad.left + ((v - vStall) / (vEnd - vStall)) * plotW;
+      const yPos = (r) => pad.top + plotH - (Math.max(0, r) / maxY) * plotH;
+
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui';
+      for (let i = 0; i <= 5; i++) {
+        const r = (maxY / 5) * i;
+        const y = yPos(r);
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+        ctx.fillText(`${r.toFixed(1)} m/s`, 6, y + 4);
+      }
+      for (let i = 0; i <= 6; i++) {
+        const vVal = vStall + ((vEnd - vStall) / 6) * i;
+        const x = xPos(vVal);
+        ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
+        ctx.fillText(`${(vVal*3.6).toFixed(0)} km/h`, x - 20, h - 14);
+      }
+
+      ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3; ctx.beginPath();
+      speeds.forEach((v, i) => { const x = xPos(v), y = yPos(rocs[i]); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+      ctx.stroke();
+
+      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(xPos(vy), yPos(maxRocVal), 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui';
+      ctx.fillText(`Vy: ${(vy*3.6).toFixed(1)} km/h (ROC: ${maxRocVal.toFixed(2)} m/s)`, Math.min(xPos(vy) + 10, w - 230), Math.max(pad.top + 16, yPos(maxRocVal) - 10));
+
+    } else if (chartId === '6') {
+      // 6. L/D Curve
+      legendWrap.innerHTML = `<span>海平面平飛升阻比 L/D 隨速度變化</span>`;
       const vStall = Math.sqrt((2 * weight) / (1.225 * wingArea * clMax));
       const vEnd = vStall * 3.5;
       const speeds = [], lds = [];
       let maxLd = 0, bestV = vStall;
-
-      for (let v = vStall; v <= vEnd; v += 0.5) {
-        const cl_v = weight / (0.5 * 1.225 * v * v * wingArea);
-        const cd_v = cd0 + k * cl_v * cl_v;
-        const ld = cl_v / cd_v;
-        speeds.push(v);
-        lds.push(ld);
+      for (let v = vStall; v <= vEnd; v += (vEnd - vStall) / 60) {
+        const clV = weight / (0.5 * 1.225 * v * v * wingArea);
+        const ld = clV / (cd0 + k * clV * clV);
+        speeds.push(v); lds.push(ld);
         if (ld > maxLd) { maxLd = ld; bestV = v; }
       }
-
       const maxY = maxLd * 1.25;
       const xPos = (v) => pad.left + ((v - vStall) / (vEnd - vStall)) * plotW;
       const yPos = (ld) => pad.top + plotH - (ld / maxY) * plotH;
 
-      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '12px system-ui';
-      for (let ldStep = 0; ldStep <= maxY; ldStep += Math.round(maxY / 5)) {
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui';
+      for (let i = 0; i <= 5; i++) {
+        const ldStep = (maxY / 5) * i;
         const y = yPos(ldStep);
         ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-        ctx.fillText(`${ldStep}`, 20, y + 4);
+        ctx.fillText(`${ldStep.toFixed(1)}`, 16, y + 4);
       }
-      speeds.forEach((v, i) => {
-        if (i % 20 === 0) {
-          const x = xPos(v);
-          ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
-          ctx.fillText(`${(v*3.6).toFixed(0)}`, x - 10, h - 14);
-        }
-      });
+      for (let i = 0; i <= 6; i++) {
+        const vVal = vStall + ((vEnd - vStall) / 6) * i;
+        const x = xPos(vVal);
+        ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, h - pad.bottom); ctx.stroke();
+        ctx.fillText(`${(vVal*3.6).toFixed(0)} km/h`, x - 20, h - 14);
+      }
 
-      ctx.save();
-      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
-      ctx.beginPath();
-      speeds.forEach((v, i) => {
-        const x = xPos(v), y = yPos(lds[i]);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
+      ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.beginPath();
+      speeds.forEach((v, i) => { const x = xPos(v), y = yPos(lds[i]); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
       ctx.stroke();
 
-      const xBest = xPos(bestV), yBest = yPos(maxLd);
-      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(xBest, yBest, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(xPos(bestV), yPos(maxLd), 6, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px system-ui';
-      ctx.fillText(`最佳 L/D: ${maxLd.toFixed(2)} (@ ${(bestV*3.6).toFixed(1)} km/h)`, Math.min(xBest + 10, w - 240), yBest - 10);
-      ctx.restore();
-
-    } else {
-      // 3 或 4 的通用自適應簡要繪製
-      legendWrap.innerHTML = `<span>進階動力學分析圖表 (${document.getElementById('sel-chart').selectedOptions[0].text})</span>`;
-      ctx.fillStyle = '#64748b'; ctx.font = '14px system-ui';
-      ctx.fillText('此項圖表數據正依當前大氣與幾何模型動態生成中...', w / 3, h / 2);
+      ctx.fillText(`最佳 L/D: ${maxLd.toFixed(2)} (@ ${(bestV*3.6).toFixed(1)} km/h)`, Math.min(xPos(bestV) + 10, w - 240), Math.max(pad.top + 16, yPos(maxLd) - 10));
     }
   }
 
-  // 監聽所有滑桿輸入
-  [sMass, sCl, sRho, sTargetSpeed, sWingArea, sSafeFactor, sCatV0, sCatAngle, sCatThrust, sEnvAr, sEnvE, sEnvClMax, sEnvCd0, sEnvThrust, sEnvHmax].forEach(s => s.addEventListener('input', update));
-  window.addEventListener('resize', () => {
-    if (currentTab === 2) drawCatapultChart();
-    if (currentTab === 3) renderActiveChart();
+  // --- Event Bindings ---
+  sMass.addEventListener('input', () => { syncMassFromWeights = false; update(); });
+  sBatS.addEventListener('input', () => syncP50B(false));
+  sBatP.addEventListener('input', () => syncP50B(false));
+  sBatCap.addEventListener('input', () => {
+    document.getElementById('note-bat-cap').textContent = '✏️ 手動自訂容量模式';
+    update();
+  });
+  sWBat.addEventListener('input', () => {
+    document.getElementById('note-bat-w').textContent = '✏️ 手動自訂電池重量';
+    update();
   });
 
-  update();
+  [sCdWt, sCdFuse, sCdPay, sCdGear, sCdVtol, sCdMult].forEach(el => {
+    el.addEventListener('input', () => {
+      currentLayout = 'custom';
+      ['conv', 'twin', 'wing', 'vtol'].forEach(k => document.getElementById('btn-layout-' + k).classList.remove('active'));
+      update();
+    });
+  });
+
+  [
+    sCl, sRho, sTargetSpeed, sWingArea, sSafeFactor,
+    sEnvAr, sTaper, sSweep, sShRatio, sSvRatio, sTailArm,
+    sXle, cgXFrame, cgXProp, cgXEnergy, cgXPay,
+    sEnvE, sEnvClMax,
+    sWFrame, sWProp, sWAv, sWPay, sBatDod, sVtolSec,
+    sWFuel, sBsfc, sFuelRes,
+    sFwPropD, sFwPropP, sFwKv, sEtaProp, sEtaMotor, sFwAvionics,
+    sCruiseV, sWindV,
+    sCatV0, sCatAngle, sCatThrust, sMuRoll, sMuBrake, sObsH,
+    sEnvThrust, sEnvHmax, sEnvGmax
+  ].forEach(el => el.addEventListener('input', update));
+
+  window.addEventListener('resize', () => redrawTabCanvases());
+
+  // Initialize default medium UAV preset cleanly
+  applyPreset('medium');
 </script>
 </body>
 </html>
