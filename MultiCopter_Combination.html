@@ -182,43 +182,58 @@
   }
   @media (max-width: 820px) { .speed-results-grid { grid-template-columns: repeat(2, 1fr); } }
 
-  /* 底部理論區塊 */
-  .theory-card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 24px; margin-top: 24px;
-    box-shadow: var(--shadow-sm);
+  /* ? 說明按鈕與浮動公式視窗 */
+  .title-with-help {
+    display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
-  .theory-header {
-    border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px;
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  .help-btn {
+    width: 22px; height: 22px; border-radius: 50%; border: 1px solid #cbd5e1;
+    background: #ffffff; color: var(--accent); font-size: 0.76rem; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: all 0.15s ease; padding: 0; line-height: 1;
   }
-  .theory-header h3 { margin: 0; font-size: 1.15rem; color: var(--text); font-weight: 800; }
-  .theory-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  .help-btn:hover {
+    background: var(--accent); color: #ffffff; border-color: var(--accent); transform: scale(1.06);
   }
-  @media (max-width: 820px) { .theory-grid { grid-template-columns: 1fr; } }
-  
-  .formula-block {
-    background: var(--card-inner); border: 1px solid var(--border);
-    border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  .theory-link-btn {
+    text-decoration: none; color: var(--accent); font-size: 0.78rem; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px; border: 1px solid #bae6fd; background: #f0f9ff;
+    transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 5px;
   }
-  .formula-title {
-    font-size: 0.88rem; font-weight: 700; color: var(--accent);
-    display: flex; align-items: center; gap: 6px;
+  .theory-link-btn:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center;
+    padding: 20px; z-index: 999;
   }
+  .modal-backdrop.open { display: flex; }
+  .modal-dialog {
+    background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
+    max-width: 660px; width: 100%; max-height: 85vh; overflow-y: auto;
+    box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.22); padding: 22px 24px;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
+  }
+  .modal-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text); }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+    background: #f8fafc; color: var(--muted); font-size: 1rem; font-weight: 700; cursor: pointer;
+  }
+  .modal-close:hover { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
   .formula-box {
-    background: #ffffff; border: 1px solid var(--border); border-left: 3px solid var(--accent);
-    padding: 10px 14px; border-radius: 6px; font-family: "Fira Code", monospace, Consolas;
-    font-size: 0.84rem; color: #0369a1; overflow-x: auto; font-weight: 600;
+    background: #f8fafc; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.83rem; color: #0369a1; overflow-x: auto; font-weight: 600; margin: 10px 0; line-height: 1.6;
   }
-  .formula-desc {
-    font-size: 0.78rem; line-height: 1.55; color: var(--muted); margin: 0;
+  .modal-body p { font-size: 0.84rem; line-height: 1.65; color: #334155; margin: 8px 0; }
+  .modal-body ul { font-size: 0.82rem; line-height: 1.65; color: #475569; padding-left: 20px; margin: 8px 0; }
+  .modal-foot {
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end;
   }
-  .formula-source {
-    font-size: 0.74rem; color: #475569; background: #ffffff;
-    padding: 8px 10px; border-radius: 6px; border: 1px dashed var(--border);
-  }
-  .formula-source strong { color: var(--accent-alt); }
 </style>
 </head>
 <body>
@@ -228,7 +243,11 @@
       <a href="index.html" style="text-decoration:none; color:var(--muted); font-size:0.8rem; font-weight:600; display:flex; align-items:center; gap:4px; padding:5px 10px; border-radius:6px; border:1px solid var(--border); background:#ffffff; transition:all 0.15s ease;">← 回工具列表</a>
       <h2>多旋翼配置與續航試算機</h2>
     </div>
-    <span class="badge" id="top-badge">四軸 (X4) ｜ 12"×45mm ｜ 6S2P</span>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <a href="Theory_Reference.html#multicopter" class="theory-link-btn">📖 原理解說手冊</a>
+      <button class="help-btn" onclick="openHelp('overview')" title="多旋翼試算說明">?</button>
+      <span class="badge" id="top-badge">四軸 (X4) ｜ 12"×45mm ｜ 6S2P</span>
+    </div>
   </div>
 
   <!-- 常用範本 -->
@@ -277,7 +296,10 @@
 
   <!-- 第 1 區塊：旋翼架構與軸數配置 -->
   <div class="section-title">
-    <span>🚁 1. 機型與軸數選擇 (4軸 / 6軸 / 8軸 / 同軸X8)</span>
+    <span class="title-with-help">
+      <span>🚁 1. 機型與軸數選擇 (4軸 / 6軸 / 8軸 / 同軸X8)</span>
+      <button class="help-btn" onclick="openHelp('momentum')" title="查看動量理論與同軸修正">?</button>
+    </span>
     <span id="prop-notice" style="font-size:0.75rem; color:var(--muted);">💡 12" 適配對角軸距 450mm</span>
   </div>
   <div class="controls-grid">
@@ -297,7 +319,10 @@
 
   <!-- 第 2 區塊：螺旋槳配置 -->
   <div class="section-title">
-    <span>🌀 2. 螺旋槳規格 (直徑 8" ～ 36" ｜ 螺距 20mm ～ 350mm)</span>
+    <span class="title-with-help">
+      <span>🌀 2. 螺旋槳規格 (直徑 8" ～ 36" ｜ 螺距 20mm ～ 350mm)</span>
+      <button class="help-btn" onclick="openHelp('propeller')" title="查看螺旋槳轉速與質量縮放公式">?</button>
+    </span>
   </div>
   <div class="controls-grid">
     <!-- 直徑 -->
@@ -350,7 +375,10 @@
 
   <!-- 第 3 區塊：電池系統配置 -->
   <div class="section-title">
-    <span>🔋 3. 電池配置 (4S~24S ｜ 1P~8P 支援自組鋰電或大容量鋰聚)</span>
+    <span class="title-with-help">
+      <span>🔋 3. 電池配置 (4S~24S ｜ 1P~8P 支援自組鋰電或大容量鋰聚)</span>
+      <button class="help-btn" onclick="openHelp('battery')" title="查看電池能量與 P50B 成組模型">?</button>
+    </span>
     <button class="preset-btn" style="flex:none; padding:4px 10px;" onclick="syncP50B()">🔄 依 S/P 自動帶入 21700-P50B 規格</button>
   </div>
   <div class="controls-grid">
@@ -426,7 +454,10 @@
 
   <!-- 第 4 區塊：機身結構、雲台負載、馬達與航電功耗 -->
   <div class="section-title">
-    <span>🛩️ 4. 機架、載重、馬達與設備耗電</span>
+    <span class="title-with-help">
+      <span>🛩️ 4. 機架、載重、馬達與設備耗電</span>
+      <button class="help-btn" onclick="openHelp('power_twr')" title="查看功率平衡、定子修正與推重比公式">?</button>
+    </span>
   </div>
   <div class="controls-grid">
     <!-- 機架 -->
@@ -551,7 +582,10 @@
   <!-- Pitch 角度與平飛速度計算 -->
   <div class="speed-calc-card">
     <div class="speed-calc-header">
-      <h3>🚀 5. 前傾角度與平飛航速試算</h3>
+      <span class="title-with-help">
+        <h3>🚀 5. 前傾角度與平飛航速試算</h3>
+        <button class="help-btn" onclick="openHelp('forward_flight')" title="查看單槳盤面平飛阻力模型">?</button>
+      </span>
       <span id="speed-status-badge" style="font-size:0.8rem; color:var(--success); font-weight:700;">✅ 可穩定維持等高平飛</span>
     </div>
 
@@ -588,7 +622,7 @@
       <!-- 阻力模型參考說明 -->
       <div class="control-group speed-group" style="justify-content:center;">
         <div style="font-size:0.76rem; color:var(--muted); line-height:1.5;">
-          <strong>💡 試算備註：</strong>以<strong>單個螺旋槳面積</strong>作為機身迎風阻力參考面。平飛時前向平衡 $F_x = m g \tan\theta = \frac{1}{2} \rho V^2 A_{\text{ref}} C_D \eta$，可評估當前推力下能飛到的大致航速。
+          <strong>💡 試算備註：</strong>以<strong>單個螺旋槳面積</strong>作為機身迎風阻力參考面。平飛時前向平衡 F<sub>x</sub> = m·g·tan(θ) = 0.5·ρ·V²·A<sub>ref</sub>·C<sub>D</sub>·η，可評估當前推力下能飛到的大致航速。
         </div>
       </div>
     </div>
@@ -618,148 +652,114 @@
     </div>
   </div>
 
-  <!-- 底部計算說明 -->
-  <div class="theory-card">
-    <div class="theory-header">
-      <h3>📐 計算公式與參考說明</h3>
-      <span style="font-size:0.75rem; color:var(--muted);">簡易動量理論、推重比與平飛阻力計算原理</span>
+</div>
+
+<!-- 浮動計算參考 Modal -->
+<div class="modal-backdrop" id="help-modal" onclick="closeHelpOnBackdrop(event)">
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h3 id="modal-title">計算原理與公式說明</h3>
+      <button class="modal-close" onclick="closeHelp()" aria-label="關閉">×</button>
     </div>
-
-    <div class="theory-grid">
-      <!-- 算式 1：致動盤動量理論與力效 -->
-      <div class="formula-block">
-        <div class="formula-title">1. 多軸總盤面積與致動盤力效解封</div>
-        <div class="formula-box">
-          A_rotors = N_rotors × π × (D / 2)²<br>
-          DL = AUW / A_rotors   [g/cm²]<br>
-          η_base = k₀ / √DL   (k₀ ≈ 7.78, 單位 g/W)
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>將 $N_{\text{rotors}}$ 個旋翼投影面積求和得到總掃掠面積 $A_{\text{rotors}}$。大螺旋槳或多旋翼佈局使槳盤負載 $DL$ 顯著降低，能量轉換動能的動量損失縮小，力效突破傳統 13.5 g/W 限制，最高可達 18~22 g/W。
-        </p>
-        <div class="formula-source">
-          <strong>參考說明：</strong>以致動盤動量基礎公式 $T = 2\rho A v_i^2$ 進行推導，誘導功率 $P_i = T v_i = T^{3/2}/\sqrt{2\rho A}$。已解除先前的硬性 13.5 g/W 限制，改用動量理論極限與電機效率模型。
-        </div>
-      </div>
-
-      <!-- 算式 2：綜合懸停系統力效校正模型 -->
-      <div class="formula-block">
-        <div class="formula-title">2. 多維氣動、定子與同軸下洗校正力效</div>
-        <div class="formula-box">
-          η_hover = min(22.0, η_base × f_blade × f_stator × f_pd × f_throttle × f_coaxial)
-        </div>
-        <p class="formula-desc">
-          <strong>修正因子定義：</strong><br>
-          • <strong>f_blade (葉片數)：</strong>二葉=1.00；三葉=0.90。<br>
-          • <strong>f_stator (定子幾何)：</strong>盤式馬達（如 3106, 6010, 8318）力矩臂長，低轉效率修正 1.02~1.04。<br>
-          • <strong>f_pd (螺距徑向比 P/D)：</strong>最佳區間 0.20~0.55，放寬大直徑槳的螺距限制，消除非理性懲罰。<br>
-          • <strong>f_coaxial (同軸下洗)：</strong>X8 同軸結構下層槳在下洗流中運行，整機力效折減約 6% (f=0.94)。
-        </p>
-        <div class="formula-source">
-          <strong>參考說明：</strong>考量葉片誘導阻力干擾與盤式馬達幾何特性，反映大尺寸低轉速盤式馬達的力效表現。
-        </div>
-      </div>
-
-      <!-- 算式 3：旋翼懸停轉速 (RPM) 與電調懸停油門預估 -->
-      <div class="formula-block">
-        <div class="formula-title">3. 懸停轉速 (RPM) 與電調佔空比油門估算</div>
-        <div class="formula-box">
-          RPM_hover ≈ 3980 × (12 / D)^1.45 × √(45 / P_mm) × √(T_axis / 480) × f_b<br>
-          RPM_no_load = KV × (S × 3.37V)<br>
-          Throttle_hover = (RPM_hover / RPM_no_load) × 100%
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>計算多旋翼在產生單軸推力 $T_{\text{axis}} = AUW / N_{\text{rotors}}$ 時必須維持的旋轉速度，並與當前電壓及 KV 值的空載轉速對比，求出油門佔空比。
-        </p>
-        <div class="formula-source">
-          <strong>參考說明：</strong>依旋翼推力公式 $T = C_T \rho n^2 D^4$ 估算。轉速隨直徑以 $D^{-1.45}$ 下降，大直徑螺旋槳以千轉即可產生數公斤推力，降低定子切換頻率與耗損。
-        </div>
-      </div>
-
-      <!-- 算式 4：螺旋槳結構質量二次方縮放律 -->
-      <div class="formula-block">
-        <div class="formula-title">4. 螺旋槳重量多軸幾何縮放模型</div>
-        <div class="formula-box">
-          W_props = N_rotors × 12g × (D / 12)^2.15 × [1 + (P_mm - 45) × 0.002] × f_b_w
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>碳纖維槳隨尺寸增加，葉根需抵抗離心力與氣動彎矩，質量呈指數上升（約為 2.15 次方）。
-        </p>
-        <div class="formula-source">
-          <strong>參考說明：</strong>經多款碳纖折疊槳實測標定，12" 雙葉折疊槳約 12g/支，28" 槳約 97g/支，貼近常見商業碳纖折疊槳重量。
-        </div>
-      </div>
-
-      <!-- 算式 5：電池可用能量與高壓電系模型 -->
-      <div class="formula-block">
-        <div class="formula-title">5. 電池電氣總能量與可用能量模型 (4S~24S)</div>
-        <div class="formula-box">
-          E_total = (S × 3.6V) × (Cap_mAh / 1000)   [Wh]<br>
-          E_usable = E_total × (DoD / 100)          [Wh]<br>
-          W_bat_auto = S × P × 70.5g + (S × P × 2.8g + 20g)
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>支援 4S 至 24S 電壓。高壓電系在大功率輸出時能減少電流，降低線路與電調導通損耗。
-        </p>
-        <div class="formula-source">
-          <strong>參考說明：</strong>提供 21700 P50B 規格自動成組，亦可切換為手動自訂大容量電池包。
-        </div>
-      </div>
-
-      <!-- 算式 6：整機功率平衡與真實飛行時間推導 -->
-      <div class="formula-block">
-        <div class="formula-title">6. 功率平衡與航電功耗試算</div>
-        <div class="formula-box">
-          P_hover_motor = AUW / η_hover             [W]<br>
-          P_hover_total = P_hover_motor + P_avionics [W]<br>
-          P_real = P_hover_total × 1.10             [W] (含 10% 抗風機動損耗)<br>
-          FlightTime_real = (E_usable / P_real) × 60 [分鐘]
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>支援使用者設定 8W~180W 的機載電腦、光達 (LiDAR) 或雲台負載功耗，更貼合實際任務耗電。
-        </p>
-        <div class="formula-source">
-          <strong>參考說明：</strong>依能量守恆估算，並保留 10% 裕度作為日常飛行微調與巡航抗風動力開銷。
-        </div>
-      </div>
-
-      <!-- 算式 7：全油門推力與推重比 (TWR) -->
-      <div class="formula-block">
-        <div class="formula-title">7. 全油門最大推力與推重比試算</div>
-        <div class="formula-box">
-          T_axis_max = T_hover × (RPM_full / RPM_hover)²<br>
-          TWR = (N_rotors × T_axis_max × 0.95) / AUW
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>依轉速平方律計算全油門氣動最大推力，暫不設定馬達硬性飽和點，保留完整氣動響應範圍，並保留 5% 姿態控制裕度估算整機推重比。
-        </p>
-        <div class="formula-source">
-          <strong>參考說明：</strong>根據旋翼推力公式 $T \propto \text{RPM}^2$，以滿載最高轉速相對於懸停轉速之平方比進行全油門推力估算。
-        </div>
-      </div>
-
-      <!-- 算式 8：單盤面阻力基準之最大航速方程式 -->
-      <div class="formula-block">
-        <div class="formula-title">8. 單螺旋槳盤面機身迎風阻力模型</div>
-        <div class="formula-box">
-          A_ref = π × (D / 2)²  [m²]  (單個螺旋槳盤面面積)<br>
-          F_x = AUW × g × tan(θ)                      [N]<br>
-          T_req = AUW / cos(θ)                        [g]<br>
-          V_max = √[ (2 × F_x) / (ρ × A_ref × C_D × η_aero) ] [m/s]
-        </div>
-        <p class="formula-desc">
-          <strong>說明：</strong>以單個螺旋槳盤面面積 $A_{\text{ref}}$ 作為整機機身等效迎風面積基準。前傾平飛時，垂直推力維持等高，前向推力克服空氣阻力。
-        </p>
-        <div class="formula-source">
-          <strong>參考說明：</strong>採用單槳特徵面積標定，避免將所有旋翼面積相加造成大無人機阻力被誇大的問題，能算出合理的航速響應。
-        </div>
-      </div>
-    </div>
+    <div class="modal-body" id="modal-body"></div>
   </div>
-
 </div>
 
 <script>
+  const HELP_DOCS = {
+    overview: {
+      title: '多旋翼配置與續航試算機說明',
+      html: `
+        <p>本工具整合致動盤動量理論、螺旋槳縮放律與實務電系配重，協助快速規劃四軸、六軸、八軸與同軸 X8 的動力與續航：</p>
+        <ul>
+          <li><strong>步驟 1～2：</strong>選定機型構型與螺旋槳尺寸，系統會自動提示防打槳最小對角軸距。</li>
+          <li><strong>步驟 3～4：</strong>設定串並聯電池（或一鍵同步 21700-P50B）、機架／載重／馬達與航電功耗。</li>
+          <li><strong>步驟 5：</strong>輸入前傾俯仰角 θ 與阻力係數，評估水平前向推力與平飛極速。</li>
+        </ul>
+      `
+    },
+    momentum: {
+      title: '1. 多軸總盤面積、動量理論與同軸 X8 修正',
+      html: `
+        <div class="formula-box">
+          A<sub>rotors</sub> = N<sub>rotors</sub> × π × (D / 2)²<br>
+          DL = AUW / A<sub>rotors</sub>  [g/cm²]<br>
+          η<sub>base</sub> = k₀ / √DL  (k₀ ≈ 7.78 g/W)<br>
+          η<sub>hover</sub> = min(22.0, η<sub>base</sub> × f<sub>blade</sub> × f<sub>stator</sub> × f<sub>pd</sub> × f<sub>throttle</sub> × f<sub>coaxial</sub>)
+        </div>
+        <p><strong>說明：</strong>將 N<sub>rotors</sub> 個旋翼投影面積求和得到總掃掠面積 A<sub>rotors</sub>。大螺旋槳或多旋翼佈局使槳盤負載 DL 顯著降低，誘導動能損失縮小，力效可突破傳統 13.5 g/W 限制，最高達 18~22 g/W。</p>
+        <ul>
+          <li><strong>同軸下洗修正 f<sub>coaxial</sub>：</strong>X8 同軸結構下層槳在下洗流中運行，整機力效折減約 6%（f = 0.94）。</li>
+        </ul>
+      `
+    },
+    propeller: {
+      title: '2. 螺旋槳轉速、葉片修正與結構重量縮放',
+      html: `
+        <div class="formula-box">
+          RPM<sub>hover</sub> ≈ 3980 × (12 / D)<sup>1.45</sup> × √(45 / P<sub>mm</sub>) × √(T<sub>axis</sub> / 480) × f<sub>b</sub><br>
+          Throttle<sub>hover</sub> = (RPM<sub>hover</sub> / [KV × S × 3.37V]) × 100%<br>
+          W<sub>props</sub> = N<sub>rotors</sub> × 12g × (D / 12)<sup>2.15</sup> × [1 + (P<sub>mm</sub> - 45) × 0.002] × f<sub>b_w</sub>
+        </div>
+        <ul>
+          <li><strong>葉片數修正：</strong>二葉 = 1.00；三葉相同直徑推力較高但懸停力效約降 10%（f<sub>blade</sub> = 0.90），單槳重約 1.55×。</li>
+          <li><strong>P/D 螺距徑向比：</strong>最佳區間 0.20 ~ 0.55，懸停油門建議落於 30% ~ 55% 甜蜜點。</li>
+        </ul>
+      `
+    },
+    battery: {
+      title: '3. 電池能量、21700-P50B 成組與抗風裕度',
+      html: `
+        <div class="formula-box">
+          E<sub>total</sub> = (S × 3.6V) × (Cap<sub>mAh</sub> / 1000)  [Wh]<br>
+          E<sub>usable</sub> = E<sub>total</sub> × (DoD / 100)  [Wh]<br>
+          W<sub>bat_auto</sub> = S × P × 70.5g + (S × P × 2.8g + 20g)
+        </div>
+        <p>支援 4S 至 24S 高壓電系；高壓可在大功率輸出時降低電流與導通熱損。實戰飛行時間已額外乘上 1.10（+10% 抗風機動功耗）做保守估算。</p>
+      `
+    },
+    power_twr: {
+      title: '4. 功率平衡、定子修正與全油門推重比 (TWR)',
+      html: `
+        <div class="formula-box">
+          P<sub>hover_motor</sub> = AUW / η<sub>hover</sub>  [W]<br>
+          P<sub>real</sub> = (P<sub>hover_motor</sub> + P<sub>avionics</sub>) × 1.10  [W]<br>
+          T<sub>axis_max</sub> = T<sub>hover</sub> × (RPM<sub>full</sub> / RPM<sub>hover</sub>)²<br>
+          TWR = (N<sub>rotors</sub> × T<sub>axis_max</sub> × 0.95) / AUW
+        </div>
+        <ul>
+          <li><strong>定子幾何 f<sub>stator</sub>：</strong>盤式馬達（3106 / 4012 / 6010 / 8318）力矩臂長，低轉速效率修正 1.02 ~ 1.04。</li>
+          <li><strong>推重比建議：</strong>航拍/長航建議 TWR ≥ 1.8，重載或高海拔環境建議 ≥ 2.2，並保留 5% 姿態控制裕度。</li>
+        </ul>
+      `
+    },
+    forward_flight: {
+      title: '5. 單槳盤面機身迎風阻力與平飛極速',
+      html: `
+        <div class="formula-box">
+          A<sub>ref</sub> = π × (D / 2)²  [m²]  (單個螺旋槳盤面面積)<br>
+          F<sub>x</sub> = AUW × g × tan(θ)  [N] ,  T<sub>req</sub> = AUW / cos(θ)  [g]<br>
+          V<sub>max</sub> = √[ (2 × F<sub>x</sub>) / (ρ × A<sub>ref</sub> × C<sub>D</sub> × η<sub>aero</sub>) ]  [m/s]
+        </div>
+        <p>以單個螺旋槳盤面面積 A<sub>ref</sub> 作為整機等效迎風面積基準，避免將所有旋翼面積相加造成大無人機阻力被誇大；極限傾角受最大總推力 θ<sub>max</sub> = arccos(1 / TWR) 限制。</p>
+      `
+    }
+  };
+
+  function openHelp(key) {
+    const doc = HELP_DOCS[key] || HELP_DOCS.overview;
+    document.getElementById('modal-title').textContent = doc.title;
+    document.getElementById('modal-body').innerHTML = doc.html + `
+      <div class="modal-foot">
+        <a href="Theory_Reference.html#multicopter" style="text-decoration:none; color:var(--accent); font-size:0.8rem; font-weight:700;">📖 閱讀完整《原理解說與參數參考手冊》 →</a>
+      </div>
+    `;
+    document.getElementById('help-modal').classList.add('open');
+  }
+  function closeHelp() { document.getElementById('help-modal').classList.remove('open'); }
+  function closeHelpOnBackdrop(e) { if (e.target.id === 'help-modal') closeHelp(); }
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHelp(); });
+
   const WIND_FACTOR = 1.10; // 10% 抗風巡航額外功耗
   const AIR_DENSITY = 1.225; // kg/m^3
   const CD_FLAT_PLATE = 1.28; // 標準垂直平板阻力係數

@@ -312,6 +312,7 @@
       <h2>固定翼氣動配置與續航設計試算機</h2>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <a href="Theory_Reference.html#fixedwing" style="text-decoration:none; color:var(--accent); font-size:0.78rem; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid #bae6fd; background:#f0f9ff;">📖 原理解說手冊</a>
       <button class="help-btn" title="總覽說明" onclick="openHelp('overview')">?</button>
       <span class="badge" id="top-badge">質量: 20.0kg ｜ 翼面積: 1.00m² ｜ 翼載: 20.0 kg/m²</span>
     </div>
@@ -1624,7 +1625,11 @@
   function openHelp(key) {
     const doc = HELP_DOCS[key] || HELP_DOCS.overview;
     document.getElementById('modal-title').textContent = doc.title;
-    document.getElementById('modal-body').innerHTML = doc.html;
+    document.getElementById('modal-body').innerHTML = doc.html + `
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;">
+        <a href="Theory_Reference.html#fixedwing" style="text-decoration:none; color:var(--accent); font-size:0.8rem; font-weight:700;">📖 閱讀完整《原理解說與參數參考手冊》 →</a>
+      </div>
+    `;
     document.getElementById('help-modal').classList.add('open');
   }
   function closeHelp() {
